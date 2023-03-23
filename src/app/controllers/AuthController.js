@@ -28,12 +28,11 @@ class AuthController {
             })
         } catch (error) {
             return res.status(error.code || 500).json({
-                status: true,
+                status: false,
                 data: null,
                 message: error.message
             })
-        }
-        
+        }     
     }
 
     async tokenRefresh (req, res) {
