@@ -5,19 +5,23 @@ const AuthService = require('../services/AuthService')
 
 class AuthController {
     async login(req, res) {
-        const schema = Yup.object().shape({
-            email: Yup.string().email().required(),
-            password: Yup.string().required()
-        })
-
-        if(!(await schema.isValid(req.body))){
+        // Validação dos dados
+        try {
+            const schema = Yup.object().shape({
+                email: Yup.string().email().required('E-mail é obrigatório'),
+                password: Yup.string().required('Senha é obrigatória')
+            })
+            
+            await schema.validate(req.body, { abortEarly: false })
+        } catch (error) {
             return res.status(400).json({
                 status: false,
                 data: null,
-                message: 'Validation fails'
+                message: error.errors
             })
         }
 
+        // Login
         try {
             const result = await AuthService.login(req.body)
 
@@ -55,12 +59,30 @@ class AuthController {
         }
     }
 
-    logout(req, res) {
+    async forgotPassword (req, res) {
         try {
-            delete req.user
+            const schema = Yup.object().shape({
+                email: Yup.string().email().required('Você precisa fornecer um email para recuperar sua senha')
+            })
+
+            await schema.validate(req.body, { abortEarly: false })
+        } catch (error) {
+            return res.status(400).json({
+                status: false,
+                data: null,
+                message: error.errors
+            })
+        }
+
+        const { email } = req.body
+
+        try {
+            const result = await AuthService.forgotPassword(email)
 
             return res.status(200).json({
                 status: true,
+                data: null,
+                message: 'Você receberá em seu e-mail um link para recuperar sua senha',
             })
         } catch (error) {
             return res.status(error.code || 500).json({
@@ -71,36 +93,26 @@ class AuthController {
         }
     }
 
-    async recoverPassword (req, res) {
-        const schema = Yup.object().shape({
-            email: Yup.string().email().required()
-        })
-
-        if(!(await schema.isValid(req.body))){
-            return res.status(400).json({
-                status: false,
-                data: null,
-                message: 'Validation fails'
-            })
-        }
-
-        const { email } = req.body
-
+    logout(req, res) {
         try {
-            const result = await AuthService.recoveryPassword(email)
+            delete req.user
 
             return res.status(200).json({
                 status: true,
-                data: result,
-                message: '',
+                data: null,
+                message: ''
             })
         } catch (error) {
-            return res.status(error.code || 500).json({
+            return res.status(500).json({
                 status: false,
                 data: null,
-                message: error.message,
+                message: error.message
             })
         }
+    }
+
+    async resetPassword (req, res) {
+        console.log('Aguardando...')
     }
 }
 

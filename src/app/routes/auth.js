@@ -9,10 +9,10 @@ const routes = new Router()
 
 routes.post('/register', UserController.store)
 routes.post('/login', AuthController.login)
-routes.post('/forget-password', AuthController.login)
+routes.post('/forgot-password', AuthController.forgotPassword)
+routes.post('/reset-password', AuthController.resetPassword)
 
 routes.post('/logout', verifyToken, AuthController.logout)
 routes.post('/token-refresh', verifyToken, AuthController.tokenRefresh)
-routes.post('/recover-password', verifyToken, AuthController.recoverPassword)
 
 module.exports = routes
