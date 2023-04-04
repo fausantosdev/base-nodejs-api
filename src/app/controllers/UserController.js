@@ -6,8 +6,12 @@ class UserController {
     async index(req, res) {
         const { id } = req.params
 
+        let result = null
+
         try {
-            const result = await UserService.readById(id)
+            id ?
+                result = await UserService.readOne({ id }) :
+                result = await UserService.read() 
 
             return res.status(200).json({
                 status: true,
@@ -24,19 +28,26 @@ class UserController {
     }
 
     async store(req, res){   
-        const schema = Yup.object().shape({
-            name: Yup.string().required(),
-            username: Yup.string().required(),
-            email: Yup.string().email().required(),
-            password: Yup.string().min(8).max(100).required()
-        })
-
-        if(!(await schema.isValid(req.body))){
-            return res.status(400).json({ error: 'Erro de validação' })
-        }
-
+        // Validação dos dados
         try {
-            //const result = await CreateUserService.execute(req.body)
+            const schema = Yup.object().shape({
+                name: Yup.string().required('Nome é obrigatório'),
+                username: Yup.string().required('Username é obrigatório'),
+                email: Yup.string().email().required('E-mail é obrigatório'),
+                password: Yup.string().min(8, 'Sua senha precisa ter no mínimo oito caracteres').max(100).required('Senha é obrigatória')
+            })
+    
+            await schema.validate(req.body, { abortEarly: false })
+        } catch (error) {
+            return res.status(400).json({
+                status: false,
+                data: null,
+                message: error.errors
+            })
+        }
+        
+        // Cadastro
+        try {
             const result = await UserService.create(req.body)
 
             return res.status(201).json({
@@ -55,7 +66,7 @@ class UserController {
     }
 
     async update(req, res){
-        const id = req.params.id
+        const { id } = req.params
         
         try {
             const result = await UserService.update(req.body, { id })
@@ -83,7 +94,7 @@ class UserController {
             
             return res.status(200).json({
                 status: true,
-                data: result,
+                data: null,
                 message: ''
             })
 
