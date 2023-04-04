@@ -68,6 +68,24 @@ class UserController {
     async update(req, res){
         const { id } = req.params
         
+        if (req.body.password) {
+            try {
+                const schema = Yup.object().shape({
+                    password: Yup.string()
+                    .min(8, 'Sua senha precisa ter no mínimo oito caracteres')
+                    .max(100, 'Oops! Você exagerou um pouco, tente refazer sua senha com no máximo cem caracteres')
+                })
+        
+                await schema.validate(req.body, { abortEarly: false })
+            } catch (error) {
+                return res.status(400).json({
+                    status: false,
+                    data: null,
+                    message: error.errors
+                })
+            }
+        }
+
         try {
             const result = await UserService.update(req.body, { id })
 
