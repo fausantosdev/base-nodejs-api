@@ -9,11 +9,11 @@ const User = require('../models/User')
 class UserService {
     async create ({ name, username, email, password }) {
 
-        const usernameExixts = await UserRepository.read({ username })
+        const usernameExixts = await UserRepository.readOne({ username })
 
         if (usernameExixts) throw new CustomException('Username já está sendo utilizado')
 
-        const emailExixts = await UserRepository.read({ email })
+        const emailExixts = await UserRepository.readOne({ email })
 
         if (emailExixts) throw new CustomException('E-mail já está sendo utilizado')
 
@@ -35,14 +35,8 @@ class UserService {
         return result
     }
 
-    async readById (id) {
-        if ( !id ) {
-            const result = await UserRepository.read()
-
-            return result
-        }
-
-        const result = await UserRepository.read({ id })
+    async readOne (where) {
+        const result = await UserRepository.readOne(where)
 
         if ( !result ) throw new CustomException('Usuário não encontrado')
 
@@ -50,9 +44,15 @@ class UserService {
     }
 
     async update (data, where) {
+        if ( Object.keys(data).length === 0 ) throw new CustomException('Nenhum dado enviado', 400)
+
+        /*
+            LEMBRAR: validar campos unicos para evitar que atualize com mesmo nome dos outros
+        */
+
         const result = await UserRepository.update(data, where)// -> { name: Maria }, { id: 332 }
 
-        if (!result) throw new CustomException('User not found') 
+        if (!result) throw new CustomException('Usuário não encontrado') 
 
         return result
     }
@@ -60,9 +60,9 @@ class UserService {
     async delete (where) {
         const result = await UserRepository.delete(where)// -> { name: Maria } or { id: 21 }
         
-        if (!result) throw new CustomException('User not found') 
+        if (!result) throw new CustomException('Usuário não encontrado') 
 
-        return result
+        return true
     }
 }
 

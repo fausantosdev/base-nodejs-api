@@ -16,16 +16,23 @@ class UserRepository {
         return user
     }
 
-    async read (where) {
-        if (where) {
-            const user = await User.findOne({ where })
+    async read (where = {}) {
+        console.log(where)
+        const user = where ? 
+            await User.findAll({ where }) :
+            await User.findAll()
 
-            return user
-        } else {
-            const users = await User.findAll()
+        if (!user) return false
 
-            return users
-        }
+        return user
+    }
+
+    async readOne (where) {
+        const user = await User.findOne({ where })
+
+        if (!user) return false
+
+        return user
     }
 
     async update (data, where) {
