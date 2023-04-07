@@ -1,15 +1,18 @@
 const { sign, verify } = require('jsonwebtoken')
+const crypto = require('crypto')
 
 const authConfig = require('../../config/auth')
 
 const CustomException = require('../../utils/CustomException')
 
-const User = require('../models/User')
+const UserRepository = require('../repositories/UserRepository')
+
+const mailer = require('../../modules/mailer')
 
 class AuthService {
     async login ({ email, password }) {
                     
-        const user = await User.findOne({ where: { email } })
+        const user = await UserRepository.readOne({ email })
 
         if(!user) throw new CustomException('Email não cadastrado no sistema')
 
@@ -20,21 +23,18 @@ class AuthService {
         const token = this.generateToken({ user: { id, username, email, is_admin } })
 
         return {
-            user: {
-                id, username, email, is_admin
-            },
+            id,
             token
         }
     }
 
     async refreshToken (token) {
-        
         const decoded = this.decodeToken(token)
 
         const { user } = decoded
 
-        const userExists = await User.findByPk(user.id)
-
+        const userExists = await UserRepository.readOne({ id: user.id })
+        
         if (!userExists) throw new CustomException('Token inválido [rt]')
 
         const { id, username, email, is_admin } = userExists
@@ -42,17 +42,63 @@ class AuthService {
         const newToken = this.generateToken({ user: { id, username, email, is_admin } })
 
         return {
-            user: {
-                id, username, email, is_admin
-            },
+            id,
             newToken
         }
     }
 
-    async recoveryPassword(email) {
+    async forgotPassword(email) {
+        const user = await UserRepository.readOne({ email })
+
+        if(!user) throw new CustomException('E-mail não cadastrado no sistema')
+        
+        const token = crypto.randomBytes(20).toString('hex')// Gera o token
+
+        const now = new Date()// Data de expiração do token
+
+        now.setHours(now.getHours() + 1)// Expira em 1 hora
+
+        const updated = await UserRepository.update({ password_reset_token: token, password_reset_expires: now }, { id: user.id })
+
+        if(!updated) throw new CustomException('Ocorreu um erro ao redefinir sua senha, por favor tente mais tarde. [1]')
+
+        const mailSended = await mailer.sendMail({
+            from: 'flavio-_santos@hotmail.com',
+            to: user.email,
+            subject: '[NodeJS Base API] - Recuperação de Senha',
+            text: 'Este é p token para recuperar sua senha',
+            template: 'mail',
+            context: {
+                token
+            }
+        })
+
         return {
-            email
+            user
         }
+    }
+
+    async resetPassword (token, email, newPassword) {
+        const user = await UserRepository.readOne({ email })
+
+        if (!user) throw new CustomException('Email não cadastrado no sistema')
+        
+        // Verificar se o token for nulo?
+        if (token !== user.password_reset_token) throw new CustomException('Token inválido')
+        
+        const now = new Date()
+ 
+        if (now > user.passwordResetExpires) throw new CustomException('Token expirado, solicite um novo')
+    
+        const result = await UserRepository.update({
+            password: newPassword,
+            passwordResetToken: null,
+            passwordResetExpires: null
+        }, { id: user.id })
+        
+        if (!result) throw new CustomException('Ocorreu um erro ao atualizar sua senha, por favor, tente novamente')
+
+        return true
     }
 
     generateToken (payload) {

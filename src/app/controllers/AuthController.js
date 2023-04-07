@@ -112,7 +112,39 @@ class AuthController {
     }
 
     async resetPassword (req, res) {
-        console.log('Aguardando...')
+        try {
+            const schema = Yup.object().shape({
+                email: Yup.string().email().required('Email é obrigatório'),
+                token: Yup.string().required('Token é obrigatório'),
+                password: Yup.string().required('Nova senha é obrigatória')
+            })
+
+            await schema.validate(req.body, { abortEarly: false })
+        } catch (error) {
+            return res.status(400).json({
+                status: false,
+                data: null,
+                message: error.errors
+            })
+        }
+
+        const { token, email, password } = req.body
+
+        try {
+            const result = await AuthService.resetPassword(token, email, password)
+
+            return res.status(200).json({
+                status: true,
+                data: null,
+                message: 'Senha atualizada! Faça seu login com sua nova senha.',
+            })
+        } catch (error) {
+            return res.status(error.code || 500).json({
+                status: false,
+                data: null,
+                message: error.message,
+            })
+        }
     }
 }
 

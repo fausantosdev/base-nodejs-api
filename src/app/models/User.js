@@ -11,6 +11,8 @@ class User extends Model {
         password: DataTypes.VIRTUAL,
         password_hash: DataTypes.STRING,
         is_admin: DataTypes.BOOLEAN,
+        password_reset_token: DataTypes.STRING,
+        password_reset_expires: DataTypes.DATE
       },
       {
         sequelize,
