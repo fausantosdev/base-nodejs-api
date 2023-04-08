@@ -92,10 +92,10 @@ class AuthService {
     
         const result = await UserRepository.update({
             password: newPassword,
-            passwordResetToken: null,
-            passwordResetExpires: null
+            password_reset_token: null,
+            password_reset_expires: null
         }, { id: user.id })
-        
+
         if (!result) throw new CustomException('Ocorreu um erro ao atualizar sua senha, por favor, tente novamente')
 
         return true
