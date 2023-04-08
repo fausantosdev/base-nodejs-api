@@ -17,7 +17,6 @@ class UserRepository {
     }
 
     async read (where = {}) {
-        console.log(where)
         const user = where ? 
             await User.findAll({ where }) :
             await User.findAll()
