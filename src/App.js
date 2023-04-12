@@ -6,6 +6,8 @@ const rfs = require('rotating-file-stream')
 
 const routes = require('./app/routes')
 
+const { balance } = require('./app/middlewares/balance')
+
 require('./database')
 
 class App {
@@ -39,6 +41,8 @@ class App {
 
         // Rota para os arquivos estáticos(imagens) dos posts.
         this.server.use('/files', express.static(path.resolve(__dirname, '..', 'tmp', 'uploads')))
+    
+        this.server.use(balance('nodejs-base-app', 30))
     }
 
     routes() {
