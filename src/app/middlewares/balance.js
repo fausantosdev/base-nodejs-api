@@ -2,7 +2,9 @@ const { createClient } = require('redis')
 
 const balance = (resource = null, limit = 5) => async (req, res, next) => {
 
-    const client = createClient()
+    const client = createClient({
+        url: 'redis://127.0.0.1:6379'
+    })
 
     client.on('error', err => console.log('Redis Client Error: ', err))
 
