@@ -42,7 +42,7 @@ class App {
         // Rota para os arquivos estáticos(imagens) dos posts.
         this.server.use('/files', express.static(path.resolve(__dirname, '..', 'tmp', 'uploads')))
     
-        this.server.use(balance('nodejs-base-app', 30))
+        this.server.use(balance('app', 30))
     }
 
     routes() {
