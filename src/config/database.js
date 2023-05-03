@@ -1,7 +1,7 @@
 module.exports = {
     development: {
         dialect: 'postgres',
-        host: 'localhost',
+        host: '127.0.0.1',
         database: 'node-api_db',
         username: 'postgres',
         password: '',
