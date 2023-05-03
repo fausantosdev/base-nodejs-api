@@ -29,9 +29,9 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: false
       },
-      is_admin: {
-        type: Sequelize.BOOLEAN,
-        defaultValue: false,
+      type: {
+        type: Sequelize.ENUM('admin', 'user'),
+        defaultValue: 'user'
       },
       created_at: {
         allowNull: false,

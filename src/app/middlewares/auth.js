@@ -34,7 +34,7 @@ const verifyToken = async (req, res, next) => {
 const isAdmin = (req, res, next) => {
   verifyToken(req, res, () => {
     try {
-      if(req.user.is_admin){
+      if(req.user.type === 'admin'){
         return next()
       }else{
         return res.json({
@@ -56,7 +56,7 @@ const isAdmin = (req, res, next) => {
 const checkUserOrIsAdmin = (req, res, next) => {
   verifyToken(req, res, () => {
     try {
-      if(req.user.id == req.params.id || req.user.is_admin){
+      if(req.user.id == req.params.id || req.user.type === 'admin'){
         return next()
       }else{
         return res.json({

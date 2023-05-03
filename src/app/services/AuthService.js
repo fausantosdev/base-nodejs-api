@@ -18,12 +18,17 @@ class AuthService {
 
         if(!(await user.checkPassword(password))) throw new CustomException('Senha incorreta')
 
-        const { id, username, is_admin } = user
+        const { id, name, username, type } = user
 
-        const token = this.generateToken({ user: { id, username, email, is_admin } })
+        const token = this.generateToken({ user: { id, username, email, type } })
 
         return {
-            id,
+            user: {
+                id,
+                name,
+                username,
+                type
+            },
             token
         }
     }
@@ -37,9 +42,9 @@ class AuthService {
         
         if (!userExists) throw new CustomException('Token inválido [rt]')
 
-        const { id, username, email, is_admin } = userExists
+        const { id, username, email, type } = userExists
 
-        const newToken = this.generateToken({ user: { id, username, email, is_admin } })
+        const newToken = this.generateToken({ user: { id, username, email, type } })
 
         return {
             id,
