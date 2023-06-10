@@ -9,7 +9,7 @@ module.exports = {
           'users',
           'password_reset_token', {
             type: Sequelize.STRING,
-            after: 'is_admin'
+            after: 'type'
           }, {
             transaction: t
           }
