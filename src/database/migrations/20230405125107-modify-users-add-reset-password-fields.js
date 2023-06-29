@@ -18,7 +18,7 @@ module.exports = {
           'users',
           'password_reset_expires', {
             type: Sequelize.DATE,
-            after: 'passwordResetToken'
+            after: 'password_reset_token'
           }, {
             transaction: t
           }
