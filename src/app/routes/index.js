@@ -2,9 +2,12 @@ const { Router } = require('express')
 
 const authRoutes = require('./auth')
 const userRoutes = require('./user')
-//1const testesRoutes = require('./testes')
+
+const { balance } = require('../middlewares/balance')
 
 const routes = Router()
+
+routes.use(balance())
 
 routes.use('/auth',authRoutes)
 routes.use('/user',userRoutes)
