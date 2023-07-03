@@ -1,5 +1,7 @@
 const Sequelize = require('sequelize')
 
+const logger = require('../utils/logger')
+
 const dbConfig = require('../config/database')
 
 const User = require('../app/models/User')
@@ -16,9 +18,9 @@ class Database {
 
     try {
       await sequelize.authenticate();
-      console.log('~ connection has been established successfully')
+      logger.info('connection has been established successfully')
     } catch (error) {
-      console.error('~ unable to connect to the database:', error)
+      logger.error('unable to connect to the database:', error)
     }
   }
 }
