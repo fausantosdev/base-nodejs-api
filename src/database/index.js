@@ -10,7 +10,7 @@ class Database {
   }
 
   async init() {
-    const sequelize = new Sequelize(dbConfig.development)
+    const sequelize = new Sequelize(dbConfig.production)
 
     User.init(sequelize)
 
