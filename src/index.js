@@ -4,8 +4,9 @@ const logger = require('../src/utils/logger')
 
 const app = require('./App')
 
-const PORT = app.get('port')
+const port = app.get('port')
+const server = app.get('server')
 
-app.listen(PORT, () => {
-    logger.info(`server running on port ${PORT}`)
+server.listen(port, () => {
+    logger.info(`server running on port ${port}`)
 })

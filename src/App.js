@@ -3,10 +3,13 @@ const morgan = require('morgan')
 const cors = require('cors')
 const path = require('path')
 const rfs = require('rotating-file-stream')
+const { createServer } = require('http')
+const { Server } = require('socket.io')
 
 const routes = require('./app/routes')
 
 const { balance } = require('./app/middlewares/balance')
+const logger = require('./utils/logger')
 
 require('./database')
 
@@ -14,8 +17,31 @@ class App {
     constructor() {
         this.server = express()
 
+        this.socket()
         this.middlewares()
         this.routes()
+    }
+
+    socket() {
+        const httpServer = createServer(this.server)
+
+        const io = new Server(httpServer, {
+            cors: {
+                origin: '*'
+            }
+        })
+
+        io.on('connection', (socket) => {
+          logger.info(`socket id: ${socket.id}`)
+        })
+
+        this.server.use((req, res, next) => {
+            req.io = io
+
+            return next()
+        })
+
+        this.server.set('server', httpServer)
     }
 
     middlewares() {
