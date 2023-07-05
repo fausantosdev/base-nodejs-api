@@ -18,14 +18,13 @@ class AuthService {
 
         if(!(await user.checkPassword(password))) throw new CustomException('Senha incorreta')
 
-        const { id, name, username, type } = user
+        const { id, username, type } = user
 
         const token = this.generateToken({ user: { id, username, email, type } })
 
         return {
             user: {
                 id,
-                name,
                 username,
                 type
             },
@@ -47,7 +46,11 @@ class AuthService {
         const newToken = this.generateToken({ user: { id, username, email, type } })
 
         return {
-            id,
+            user: { 
+                id, 
+                username,
+                type 
+            },
             newToken
         }
     }
