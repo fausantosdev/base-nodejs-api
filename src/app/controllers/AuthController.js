@@ -1,11 +1,13 @@
 const Yup = require('yup')
 
+const { convertErrorCode } = require('../../utils/functions')
+
 const AuthService = require('../services/AuthService')
+
 //const RecoverPasswordService = require('../services/auth/RecoverPasswordService')
 
 class AuthController {
     async login(req, res) {
-        // Validação dos dados
         try {
             const schema = Yup.object().shape({
                 email: Yup.string().email().required('E-mail é obrigatório'),
@@ -13,16 +15,7 @@ class AuthController {
             })
             
             await schema.validate(req.body, { abortEarly: false })
-        } catch (error) {
-            return res.status(400).json({
-                status: false,
-                data: null,
-                message: error.errors
-            })
-        }
 
-        // Login
-        try {
             const result = await AuthService.login(req.body)
 
             return res.json({
@@ -31,10 +24,15 @@ class AuthController {
                 message: ''
             })
         } catch (error) {
-            return res.status(error.code || 500).json({
+            const err = {
+                code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
+                message: error instanceof Yup.ValidationError ? error.errors : error.message
+            }
+
+            return res.status(err.code).json({
                 status: false,
                 data: null,
-                message: error.message
+                message: err.message
             })
         }     
     }
@@ -60,23 +58,15 @@ class AuthController {
     }
 
     async forgotPassword (req, res) {
+        const { email } = req.body
+
         try {
             const schema = Yup.object().shape({
                 email: Yup.string().email().required('Você precisa fornecer um email para recuperar sua senha')
             })
 
             await schema.validate(req.body, { abortEarly: false })
-        } catch (error) {
-            return res.status(400).json({
-                status: false,
-                data: null,
-                message: error.errors
-            })
-        }
 
-        const { email } = req.body
-
-        try {
             const result = await AuthService.forgotPassword(email)
 
             return res.status(200).json({
@@ -85,10 +75,15 @@ class AuthController {
                 message: 'Você receberá em seu e-mail um link para recuperar sua senha',
             })
         } catch (error) {
-            return res.status(error.code || 500).json({
+            const err = {
+                code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
+                message: error instanceof Yup.ValidationError ? error.errors : error.message
+            }
+
+            return res.status(err.code).json({
                 status: false,
                 data: null,
-                message: error.message,
+                message: err.message
             })
         }
     }
@@ -112,6 +107,8 @@ class AuthController {
     }
 
     async resetPassword (req, res) {
+        const { token, email, password } = req.body
+
         try {
             const schema = Yup.object().shape({
                 email: Yup.string().email().required('Email é obrigatório'),
@@ -120,17 +117,7 @@ class AuthController {
             })
 
             await schema.validate(req.body, { abortEarly: false })
-        } catch (error) {
-            return res.status(400).json({
-                status: false,
-                data: null,
-                message: error.errors
-            })
-        }
 
-        const { token, email, password } = req.body
-
-        try {
             const result = await AuthService.resetPassword(token, email, password)
 
             return res.status(200).json({
@@ -139,10 +126,15 @@ class AuthController {
                 message: 'Senha atualizada! Faça seu login com sua nova senha.',
             })
         } catch (error) {
-            return res.status(error.code || 500).json({
+            const err = {
+                code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
+                message: error instanceof Yup.ValidationError ? error.errors : error.message
+            }
+
+            return res.status(err.code).json({
                 status: false,
                 data: null,
-                message: error.message,
+                message: err.message
             })
         }
     }

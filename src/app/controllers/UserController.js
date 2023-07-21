@@ -1,5 +1,7 @@
 const Yup = require('yup')
 
+const { convertErrorCode } = require('../../utils/functions')
+
 const UserService = require('../services/UserService')
 
 class UserController {
@@ -28,7 +30,6 @@ class UserController {
     }
 
     async store(req, res){   
-        // Validação dos dados
         try {
             const schema = Yup.object().shape({
                 name: Yup.string().required('Nome é obrigatório'),
@@ -38,16 +39,7 @@ class UserController {
             })
     
             await schema.validate(req.body, { abortEarly: false })
-        } catch (error) {
-            return res.status(400).json({
-                status: false,
-                data: null,
-                message: error.errors
-            })
-        }
-        
-        // Cadastro
-        try {
+
             const result = await UserService.create(req.body)
 
             return res.status(201).json({
@@ -57,19 +49,24 @@ class UserController {
             })
 
         } catch (error) {
-            return res.status(error.code || 500).json({
+            const err = {
+                code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
+                message: error instanceof Yup.ValidationError ? error.errors : error.message
+            }
+
+            return res.status(err.code).json({
                 status: false,
                 data: null,
-                message: error.message
+                message: err.message
             })
         }
     }
 
     async update(req, res){
         const { id } = req.params
-        
-        if (req.body.password) {
-            try {
+
+        try {
+            if (req.body.password) {
                 const schema = Yup.object().shape({
                     password: Yup.string()
                     .min(8, 'Sua senha precisa ter no mínimo oito caracteres')
@@ -77,16 +74,8 @@ class UserController {
                 })
         
                 await schema.validate(req.body, { abortEarly: false })
-            } catch (error) {
-                return res.status(400).json({
-                    status: false,
-                    data: null,
-                    message: error.errors
-                })
             }
-        }
 
-        try {
             const result = await UserService.update(req.body, { id })
 
             return res.status(200).json({
@@ -96,10 +85,15 @@ class UserController {
             })
 
         } catch (error) {
-            return res.status(error.code || 500).json({
+            const err = {
+                code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
+                message: error instanceof Yup.ValidationError ? error.errors : error.message
+            }
+
+            return res.status(err.code).json({
                 status: false,
                 data: null,
-                message: error.message
+                message: err.message
             })
         }
     }
