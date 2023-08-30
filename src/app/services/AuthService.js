@@ -32,6 +32,46 @@ class AuthService {
         }
     }
 
+    async signUp ({ name, username, email, password }) {
+
+        const usernameExixts = await UserRepository.readOne({ username })
+
+        if (usernameExixts) throw new CustomException('Username já está sendo utilizado')
+
+        const emailExixts = await UserRepository.readOne({ email })
+
+        if (emailExixts) throw new CustomException('E-mail já está sendo utilizado')
+
+        const result = await UserRepository.create({
+            name,
+            username,
+            email,
+            password
+        })
+
+        const token = this.generateToken({ 
+            user: { 
+                id: result.id, 
+                username: result.username,
+                email: result.email
+            } 
+        })
+
+        return {
+            user: {
+                id: result.id, 
+                username: result.username
+            },
+            token
+        }
+/*
+        const { id, username, type } = user
+
+        const token = this.generateToken({ user: { id, username, email, type } })
+*/
+        return result
+    }
+
     async refreshToken (token) {
         const decoded = this.decodeToken(token)
 

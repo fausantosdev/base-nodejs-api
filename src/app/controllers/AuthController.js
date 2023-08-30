@@ -37,6 +37,39 @@ class AuthController {
         }     
     }
 
+    async signUp(req, res){   
+        try {
+            const schema = Yup.object().shape({
+                name: Yup.string().required('Nome é obrigatório'),
+                username: Yup.string().required('Username é obrigatório'),
+                email: Yup.string().email().required('E-mail é obrigatório'),
+                password: Yup.string().min(8, 'Sua senha precisa ter no mínimo oito caracteres').max(100).required('Senha é obrigatória')
+            })
+    
+            await schema.validate(req.body, { abortEarly: false })
+
+            const result = await AuthService.signUp(req.body)
+
+            return res.status(201).json({
+                status: true,
+                data: result,
+                message: 'Usuário criado com sucesso'
+            })
+
+        } catch (error) {
+            const err = {
+                code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
+                message: error instanceof Yup.ValidationError ? error.errors : error.message
+            }
+
+            return res.status(err.code).json({
+                status: false,
+                data: null,
+                message: err.message
+            })
+        }
+    }
+
     async tokenRefresh (req, res) {
         const token = req.headers.authorization.split(' ')[1]
 
