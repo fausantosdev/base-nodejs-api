@@ -80,15 +80,14 @@ class AuthService {
         
         if (!userExists) throw new CustomException('Token inválido [rt]')
 
-        const { id, username, email, type } = userExists
+        const { id, username, email } = userExists
 
-        const newToken = this.generateToken({ user: { id, username, email, type } })
+        const newToken = this.generateToken({ user: { id, username, email } })
 
         return {
             user: { 
                 id, 
-                username,
-                type 
+                username
             },
             newToken
         }
