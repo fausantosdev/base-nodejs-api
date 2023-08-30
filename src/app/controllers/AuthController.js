@@ -7,7 +7,7 @@ const AuthService = require('../services/AuthService')
 //const RecoverPasswordService = require('../services/auth/RecoverPasswordService')
 
 class AuthController {
-    async login(req, res) {
+    async signIn(req, res) {
         try {
             const schema = Yup.object().shape({
                 email: Yup.string().email().required('E-mail é obrigatório'),
@@ -16,7 +16,7 @@ class AuthController {
             
             await schema.validate(req.body, { abortEarly: false })
 
-            const result = await AuthService.login(req.body)
+            const result = await AuthService.signIn(req.body)
 
             return res.json({
                 status: true,

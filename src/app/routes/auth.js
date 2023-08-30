@@ -8,7 +8,7 @@ const { verifyToken } = require('../middlewares/auth')
 const routes = new Router()
 
 routes.post('/register', UserController.store)
-routes.post('/login', AuthController.login)
+routes.post('/sign-in', AuthController.signIn)
 routes.post('/forgot-password', AuthController.forgotPassword)
 routes.post('/reset-password', AuthController.resetPassword)
 

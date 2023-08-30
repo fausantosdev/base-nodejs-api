@@ -10,7 +10,7 @@ const UserRepository = require('../repositories/UserRepository')
 const mailer = require('../../modules/mailer')
 
 class AuthService {
-    async login ({ email, password }) {
+    async signIn ({ email, password }) {
                     
         const user = await UserRepository.readOne({ email })
 
