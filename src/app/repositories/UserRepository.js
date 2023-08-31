@@ -5,8 +5,14 @@ const User = require('../models/User')
  */
 
 class UserRepository {
+    #user
+
+    constructor () {
+        this.#user = User
+    }
+
     async create ({ name, username, email, password }) {  
-        const user = await User.create({
+        const user = await this.#user.create({
             name,
             username,
             email,
@@ -18,8 +24,8 @@ class UserRepository {
 
     async read (where = {}) {
         const user = where ? 
-            await User.findAll({ where }) :
-            await User.findAll()
+            await this.#user.findAll({ where }) :
+            await this.#user.findAll()
 
         if (!user) return false
 
@@ -27,7 +33,7 @@ class UserRepository {
     }
 
     async readOne (where) {
-        const user = await User.findOne({ where })
+        const user = await this.#user.findOne({ where })
 
         if (!user) return false
 
@@ -35,7 +41,7 @@ class UserRepository {
     }
 
     async update (data, where) {
-        const user = await User.findOne({ where })
+        const user = await this.#user.findOne({ where })
 
         if (!user) return false
 
@@ -45,7 +51,7 @@ class UserRepository {
     }
 
     async delete (where) {
-        const user = await User.findOne({ where })
+        const user = await this.#user.findOne({ where })
 
         if (!user) return false // Retorna false caso não exista
 
