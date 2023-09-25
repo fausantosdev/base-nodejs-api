@@ -18,7 +18,13 @@ module.exports = {
         password: process.env.DB_PASSWORD,
         define: {
             timestamps: true,
-            underscored: true
-        }
+            underscored: true,
+        },
+        dialectOptions: {
+            ssl: {
+                require: true,
+                rejectUnauthorized: false
+            }
+        },
     }
   }
