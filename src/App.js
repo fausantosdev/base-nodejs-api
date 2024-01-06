@@ -8,7 +8,6 @@ const { Server } = require('socket.io')
 
 const routes = require('./app/routes')
 
-const { balance } = require('./app/middlewares/balance')
 const logger = require('./utils/logger')
 
 require('./database')
@@ -67,8 +66,6 @@ class App {
 
         // Rota para os arquivos estáticos(imagens) dos posts.
         this.server.use('/files', express.static(path.resolve(__dirname, '..', 'tmp', 'uploads')))
-    
-        this.server.use(balance('app', 30))
     }
 
     routes() {
