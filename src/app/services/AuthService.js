@@ -7,7 +7,7 @@ const CustomException = require('../../shared/utils/CustomException')
 
 const UserRepository = require('../repositories/UserRepository')
 
-const mailer = require('../../services/mailer')
+const mailer = require('../../shared/services/mailer')
 
 class AuthService {
     async signIn ({ email, password }) {
