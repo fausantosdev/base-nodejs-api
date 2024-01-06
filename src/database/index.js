@@ -1,6 +1,6 @@
 const Sequelize = require('sequelize')
 
-const logger = require('../utils/logger')
+const logger = require('../shared/utils/logger')
 
 const dbConfig = require('../config/database')
 

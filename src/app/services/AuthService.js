@@ -3,7 +3,7 @@ const crypto = require('crypto')
 
 const authConfig = require('../../config/auth')
 
-const CustomException = require('../../utils/CustomException')
+const CustomException = require('../../shared/utils/CustomException')
 
 const UserRepository = require('../repositories/UserRepository')
 

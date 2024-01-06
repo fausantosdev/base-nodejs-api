@@ -8,7 +8,7 @@ const { Server } = require('socket.io')
 
 const routes = require('./app/routes')
 
-const logger = require('./utils/logger')
+const logger = require('./shared/utils/logger')
 
 require('./database')
 

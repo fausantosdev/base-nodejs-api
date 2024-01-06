@@ -1,4 +1,4 @@
-const CustomException = require('../../utils/CustomException')
+const CustomException = require('../../shared/utils/CustomException')
 const UserRepository = require('../repositories/UserRepository')
 const User = require('../models/User')
 

@@ -1,6 +1,6 @@
 const Yup = require('yup')
 
-const { convertErrorCode } = require('../../utils/functions')
+const { convertErrorCode } = require('../../shared/utils/functions')
 
 const UserService = require('../services/UserService')
 
