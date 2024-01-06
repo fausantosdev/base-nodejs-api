@@ -18,9 +18,9 @@ class Database {
 
     try {
       await sequelize.authenticate();
-      logger.info('connection has been established successfully')
+      logger.info('~ connection has been established successfully')
     } catch (error) {
-      logger.error('unable to connect to the database:', error)
+      logger.error('x unable to connect to the database:', error)
     }
   }
 }
