@@ -7,22 +7,13 @@ const dbConfig = require('../config/database')
 const User = require('../app/models/User')
 
 class Database {
-  constructor() {
-    this.init()
-  }
-
-  async init() {
+  static init() {
     const sequelize = new Sequelize(dbConfig.development)
 
     User.init(sequelize)
 
-    try {
-      await sequelize.authenticate();
-      logger.info('~ connection has been established successfully')
-    } catch (error) {
-      logger.error('x unable to connect to the database:', error)
-    }
+    return sequelize.authenticate()
   }
 }
 
-module.exports = new Database()
+module.exports = { Database }

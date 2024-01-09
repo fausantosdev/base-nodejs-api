@@ -8,13 +8,12 @@ const routes = require('./app/routes')
 
 const logger = require('./shared/utils/logger')
 
-require('./database')
+const { Database } = require('./database')
 
 const { SocketIo } = require('./SocketIo')
 class App {
     #port
     #server
-    #httpServer
 
     constructor() {
         this.#port = process.env.PORT || 5000
@@ -52,13 +51,21 @@ class App {
     }
 
     start() {
-        SocketIo.start(this.#server).listen(this.#port, () => {
-            logger.info(`~ server running on port ${this.#port}`)
-        })
+        Database.init()
+            .then(() => {
+                logger.info('~ connection has been established successfully')
+                
+                SocketIo.start(this.#server).listen(this.#port, () => {
+                    logger.info(`~ server running on port ${this.#port}`)
+                })
 
-        /*this.#server.listen(this.#port, () => {
-            logger.info(`~ server running on port ${this.#port}`)
-        })*/
+                /*this.#server.listen(this.#port, () => {
+                    logger.info(`~ server running on port ${this.#port}`)
+                })*/
+            })
+            .catch(error => {
+                logger.error(`~ database connection error: ${error}`)
+            })
     }
 }
 
