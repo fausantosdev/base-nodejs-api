@@ -78,12 +78,19 @@ class AuthService {
         const { user } = decoded
 
         const userExists = await UserRepository.readOne({ id: user.id })
-        
+
         if (!userExists) throw new CustomException('Token inválido [rt]')
 
-        const { id, username, email } = userExists
+        const { id, username, email, type } = userExists
 
-        const newToken = this.generateToken({ user: { id, username, email } })
+        const newToken = this.generateToken({ 
+            user: { 
+                id, 
+                username,
+                email,
+                type
+            } 
+        })
 
         return {
             user: { 
