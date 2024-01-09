@@ -53,7 +53,7 @@ class App {
     start() {
         Database.init()
             .then(() => {
-                logger.info('~ connection has been established successfully')
+                logger.info('~ database connection has been established successfully')
                 
                 SocketIo.start(this.#server).listen(this.#port, () => {
                     logger.info(`~ server running on port ${this.#port}`)
