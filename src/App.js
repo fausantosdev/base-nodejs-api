@@ -3,8 +3,6 @@ const morgan = require('morgan')
 const cors = require('cors')
 const path = require('path')
 const rfs = require('rotating-file-stream')
-const { createServer } = require('http')
-const { Server } = require('socket.io')
 
 const routes = require('./app/routes')
 
@@ -12,6 +10,7 @@ const logger = require('./shared/utils/logger')
 
 require('./database')
 
+const { SocketIo } = require('./SocketIo')
 class App {
     #port
     #server
@@ -21,36 +20,11 @@ class App {
         this.#port = process.env.PORT || 5000
         this.#server = express()
 
-        this.#socket()
         this.#middlewares()
         this.#routes()
     }
 
-    #socket() {
-        const httpServer = createServer(this.#server)
-
-        const io = new Server(httpServer, {
-            cors: {
-                origin: '*'
-            }
-        })
-
-        io.on('connection', (socket) => {
-          logger.info(`socket id: ${socket.id}`)
-        })
-
-        this.#server.use((req, res, next) => {
-            req.io = io
-
-            return next()
-        })
-
-        this.#httpServer = httpServer
-    }
-
     #middlewares() {
-        //this.#server.set('port', process.env.PORT || 5000)
-
         this.#server.use(express.json())
 
         if(process.env.PRODUCTION)
@@ -78,9 +52,13 @@ class App {
     }
 
     start() {
-        this.#httpServer.listen(this.#port, () => {
+        SocketIo.start(this.#server).listen(this.#port, () => {
             logger.info(`~ server running on port ${this.#port}`)
         })
+
+        /*this.#server.listen(this.#port, () => {
+            logger.info(`~ server running on port ${this.#port}`)
+        })*/
     }
 }
 
