@@ -3,7 +3,11 @@ const { createClient } = require('redis')
 const balance = (resource = null, limit = 5) => async (req, res, next) => {
 
     const client = createClient({
-        url: process.env.REDIS_URL
+        password: process.env.REDIS_PASSWORD,
+        socket: {
+            host: process.env.REDIS_URL,
+            port: process.env.REDIS_PORT
+        }
     })
 
     client.on('error', err => console.log('Redis Client Error: ', err))
@@ -23,7 +27,7 @@ const balance = (resource = null, limit = 5) => async (req, res, next) => {
         return res.status(401).json({
             status: false,
             data: null,
-            message: 'Calma, aguarde 30 segundos e tente novamente'
+            message: 'Uh-oh! Parece que alguém está com pressa! 🤣 Estamos recebendo muitas requisições suas muito rapidamente. Que tal fazer uma pausinha de 1 minuto para dar uma respirada? Assim garantimos a melhor experiência para todos. Muito obrigado pela compreensão e paciência!'
         })
     }
 
