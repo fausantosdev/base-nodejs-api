@@ -11,10 +11,10 @@ const transport = nodemailer.createTransport({
 transport.use('compile', hbs({
     viewEngine: {
         extname: '.handlebars',
-        partialsDir: resolve('src', 'resources', 'mail'),
+        partialsDir: resolve(__dirname, '..', 'resources', 'mail'),
         defaultLayout: false
     },
-    viewPath: resolve('src', 'resources', 'mail'),
+    viewPath: resolve(__dirname, '..', 'resources', 'mail'),
     extName: '.handlebars'
 }))
 
