@@ -7,7 +7,7 @@ const userRoutes = require('./user')
 
 const routes = Router()
 
-routes.use(balance())
+routes.use(balance(null, 60))
 
 routes.use('/auth',authRoutes)
 routes.use('/user',userRoutes)
