@@ -17,7 +17,7 @@ const balance = (resource = null, limit = 5) => async (req, res, next) => {
     const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress
 
     const url = resource || req.originalUrl
-    key = `rate-limit-${url}-${ip}`
+    let key = `rate-limit-${url}-${ip}`
    
     const requestCount = Number(await client.get(key) || 0) + 1
 
