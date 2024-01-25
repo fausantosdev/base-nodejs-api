@@ -1,7 +1,6 @@
 const multer = require('multer')
 const { resolve } = require('path')
 const crypto = require('crypto')
-const path = require('path')
 
 module.exports = {
     dest: resolve(__dirname, '..', '..', 'tmp', 'uploads'),
