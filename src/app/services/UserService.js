@@ -1,6 +1,5 @@
 const CustomError = require('../../shared/utils/CustomError')
 const UserRepository = require('../repositories/UserRepository')
-const User = require('../models/User')
 
 /**
  * Regras de negócio
