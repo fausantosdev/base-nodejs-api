@@ -8,9 +8,10 @@ const routes = require('./app/routes')
 
 const logger = require('./shared/utils/logger')
 
-const { Database } = require('./database')
+const { Database } = require('./database/sequelize')
 
 const { SocketIo } = require('./SocketIo')
+
 class App {
     #port
     #server

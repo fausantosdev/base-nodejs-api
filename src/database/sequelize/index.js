@@ -1,8 +1,8 @@
 const Sequelize = require('sequelize')
 
-const dbConfig = require('../config/sequelize')
+const dbConfig = require('../../config/sequelize')
 
-const User = require('../app/models/User')
+const User = require('../../app/models/User')
 
 class Database {
   static init() {
