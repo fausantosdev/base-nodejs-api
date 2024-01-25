@@ -3,7 +3,7 @@ const crypto = require('crypto')
 
 const authConfig = require('../../config/auth')
 
-const CustomException = require('../../shared/utils/CustomException')
+const CustomError = require('../../shared/utils/CustomError')
 
 const UserRepository = require('../repositories/UserRepository')
 
@@ -14,9 +14,9 @@ class AuthService {
                     
         const user = await UserRepository.readOne({ email })
 
-        if(!user) throw new CustomException('Email não cadastrado no sistema')
+        if(!user) throw new CustomError('Email não cadastrado no sistema')
 
-        if(!(await user.checkPassword(password))) throw new CustomException('Senha incorreta')
+        if(!(await user.checkPassword(password))) throw new CustomError('Senha incorreta')
 
         const { id, username, type } = user
 
@@ -35,11 +35,11 @@ class AuthService {
 
         const usernameExixts = await UserRepository.readOne({ username })
 
-        if (usernameExixts) throw new CustomException('Username já está sendo utilizado')
+        if (usernameExixts) throw new CustomError('Username já está sendo utilizado')
 
         const emailExixts = await UserRepository.readOne({ email })
 
-        if (emailExixts) throw new CustomException('E-mail já está sendo utilizado')
+        if (emailExixts) throw new CustomError('E-mail já está sendo utilizado')
 
         const result = await UserRepository.create({
             name,
@@ -79,7 +79,7 @@ class AuthService {
 
         const userExists = await UserRepository.readOne({ id: user.id })
 
-        if (!userExists) throw new CustomException('Token inválido [rt]')
+        if (!userExists) throw new CustomError('Token inválido [rt]')
 
         const { id, username, email, type } = userExists
 
@@ -104,7 +104,7 @@ class AuthService {
     async forgotPassword(email) {
         const user = await UserRepository.readOne({ email })
 
-        if(!user) throw new CustomException('E-mail não cadastrado no sistema')
+        if(!user) throw new CustomError('E-mail não cadastrado no sistema')
         
         const token = crypto.randomBytes(20).toString('hex')// Gera o token
 
@@ -114,7 +114,7 @@ class AuthService {
 
         const updated = await UserRepository.update({ password_reset_token: token, password_reset_expires: now }, { id: user.id })
 
-        if(!updated) throw new CustomException('Ocorreu um erro ao redefinir sua senha, por favor tente mais tarde. [1]')
+        if(!updated) throw new CustomError('Ocorreu um erro ao redefinir sua senha, por favor tente mais tarde. [1]')
 
         const mailSended = await mailer.sendMail({
             from: 'flavio-_santos@hotmail.com',
@@ -135,14 +135,14 @@ class AuthService {
     async resetPassword (token, email, newPassword) {
         const user = await UserRepository.readOne({ email })
 
-        if (!user) throw new CustomException('Email não cadastrado no sistema')
+        if (!user) throw new CustomError('Email não cadastrado no sistema')
         
         // Verificar se o token for nulo?
-        if (token !== user.password_reset_token) throw new CustomException('Token inválido')
+        if (token !== user.password_reset_token) throw new CustomError('Token inválido')
         
         const now = new Date()
  
-        if (now > user.passwordResetExpires) throw new CustomException('Token expirado, solicite um novo')
+        if (now > user.passwordResetExpires) throw new CustomError('Token expirado, solicite um novo')
     
         const result = await UserRepository.update({
             password: newPassword,
@@ -150,7 +150,7 @@ class AuthService {
             password_reset_expires: null
         }, { id: user.id })
 
-        if (!result) throw new CustomException('Ocorreu um erro ao atualizar sua senha, por favor, tente novamente')
+        if (!result) throw new CustomError('Ocorreu um erro ao atualizar sua senha, por favor, tente novamente')
 
         return true
     }

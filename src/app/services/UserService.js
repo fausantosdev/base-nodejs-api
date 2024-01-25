@@ -1,4 +1,4 @@
-const CustomException = require('../../shared/utils/CustomException')
+const CustomError = require('../../shared/utils/CustomError')
 const UserRepository = require('../repositories/UserRepository')
 const User = require('../models/User')
 
@@ -11,11 +11,11 @@ class UserService {
 
         const usernameExixts = await UserRepository.readOne({ username })
 
-        if (usernameExixts) throw new CustomException('Username já está sendo utilizado')
+        if (usernameExixts) throw new CustomError('Username já está sendo utilizado')
 
         const emailExixts = await UserRepository.readOne({ email })
 
-        if (emailExixts) throw new CustomException('E-mail já está sendo utilizado')
+        if (emailExixts) throw new CustomError('E-mail já está sendo utilizado')
 
         const result = await UserRepository.create({
             name,
@@ -30,7 +30,7 @@ class UserService {
     async read (where) {
         const result = await UserRepository.read(where)// <- { name: name }
 
-        if ( !result ) throw new CustomException('Usuário não encontrado')
+        if ( !result ) throw new CustomError('Usuário não encontrado')
 
         return result
     }
@@ -38,13 +38,13 @@ class UserService {
     async readOne (where) {
         const result = await UserRepository.readOne(where)
 
-        if ( !result ) throw new CustomException('Usuário não encontrado')
+        if ( !result ) throw new CustomError('Usuário não encontrado')
 
         return result
     }
 
     async update (data, where) {
-        if ( Object.keys(data).length === 0 ) throw new CustomException('Nenhum dado enviado', 400)
+        if ( Object.keys(data).length === 0 ) throw new CustomError('Nenhum dado enviado', 400)
 
         /*
             LEMBRAR: validar campos unicos para evitar que atualize com mesmo nome dos outros
@@ -52,7 +52,7 @@ class UserService {
 
         const result = await UserRepository.update(data, where)// -> { name: Maria }, { id: 332 }
 
-        if (!result) throw new CustomException('Usuário não encontrado') 
+        if (!result) throw new CustomError('Usuário não encontrado') 
 
         return result
     }
@@ -60,7 +60,7 @@ class UserService {
     async delete (where) {
         const result = await UserRepository.delete(where)// -> { name: Maria } or { id: 21 }
         
-        if (!result) throw new CustomException('Usuário não encontrado') 
+        if (!result) throw new CustomError('Usuário não encontrado') 
 
         return true
     }
