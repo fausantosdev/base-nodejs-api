@@ -16,6 +16,10 @@ class Database {
     return this.#connection.authenticate()
   }
 
+  close() {
+    this.#connection.close()
+  }
+
   #loadModels() {
     User.init(this.#connection)
   }
