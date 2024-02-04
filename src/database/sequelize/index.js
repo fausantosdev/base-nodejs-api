@@ -5,7 +5,7 @@ const dbConfig = require('../../config/sequelize')
 const User = require('../../app/models/User')
 
 class Database {
-  static init() {
+  init() {
     const sequelize = new Sequelize(dbConfig.development)
 
     User.init(sequelize)
@@ -14,4 +14,4 @@ class Database {
   }
 }
 
-module.exports = { Database }
+module.exports = { Database: new Database() }
