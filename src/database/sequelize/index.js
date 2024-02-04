@@ -9,12 +9,15 @@ class Database {
 
   constructor() {
     this.#connection = new Sequelize(dbConfig.development)
+    this.#loadModels()
   }
 
   init() {
-    User.init(this.#connection)
-
     return this.#connection.authenticate()
+  }
+
+  #loadModels() {
+    User.init(this.#connection)
   }
 }
 
