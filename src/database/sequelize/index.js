@@ -5,12 +5,16 @@ const dbConfig = require('../../config/sequelize')
 const User = require('../../app/models/User')
 
 class Database {
+  #connection
+
+  constructor() {
+    this.#connection = new Sequelize(dbConfig.development)
+  }
+
   init() {
-    const sequelize = new Sequelize(dbConfig.development)
+    User.init(this.#connection)
 
-    User.init(sequelize)
-
-    return sequelize.authenticate()
+    return this.#connection.authenticate()
   }
 }
 
