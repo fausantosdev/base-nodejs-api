@@ -27,7 +27,7 @@ module.exports = {
       },
       type: {
         type: Sequelize.ENUM('admin','moderator','user'),
-        defaultValue: 'member'
+        defaultValue: 'user'
       },
       created_at: {
         allowNull: false,
