@@ -26,7 +26,7 @@ module.exports = {
         onDelete: 'CASCADE'
       },
       type: {
-        type: Sequelize.ENUM('admin', 'member'),
+        type: Sequelize.ENUM('admin','moderator','user'),
         defaultValue: 'member'
       },
       created_at: {
