@@ -6,7 +6,7 @@ class Member extends Model {
       {
         user_id: DataTypes.INTEGER,
         chat_id: DataTypes.INTEGER,
-        type: DataTypes.ENUM('admin', 'member'), 
+        type: DataTypes.ENUM('admin', 'moderator', 'user'),
       },
       {
         sequelize,
