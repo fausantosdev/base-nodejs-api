@@ -10,7 +10,9 @@ module.exports = {
         references: {
           model: 'users',
           field: 'id',
-        }
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
       chat_id: {
         type: Sequelize.INTEGER,
@@ -19,7 +21,9 @@ module.exports = {
         references: {
           model: 'chats',
           field: 'id',
-        }
+        },        
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE'
       },
       type: {
         type: Sequelize.ENUM('admin', 'member'),

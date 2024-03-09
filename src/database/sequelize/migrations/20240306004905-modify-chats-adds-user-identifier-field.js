@@ -8,12 +8,14 @@ module.exports = {
       'user_id',
       {
         type: Sequelize.INTEGER,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'users',
           field: 'id',
         },
-        after: 'id'
+        after: 'id',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
       }, 
     )
   },
