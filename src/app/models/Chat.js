@@ -11,7 +11,6 @@ class Chat extends Model {
         sequelize,
       }
     )
-
     return this
   }
 }
