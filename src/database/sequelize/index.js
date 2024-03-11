@@ -4,6 +4,10 @@ const dbConfig = require('../../config/sequelize')
 
 const User = require('../../app/models/User')
 const Chat = require('../../app/models/Chat')
+const Member = require('../../app/models/Member')
+
+const models = [ User, Chat, Member ]
+
 class Database {
   #connection
 
@@ -21,8 +25,9 @@ class Database {
   }
 
   #loadModels() {
-    User.init(this.#connection)
-    Chat.init(this.#connection)
+    models
+      .map(model => model.init(this.#connection))
+      .map(model => model.associate && model.associate(this.#connection.models))
   }
 }
 
