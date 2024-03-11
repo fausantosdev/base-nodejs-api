@@ -11,7 +11,12 @@ class Chat extends Model {
         sequelize,
       }
     )
+    
     return this
+  }
+
+  static associate(models) {
+    this.hasMany(models.Member, { as: 'members' })
   }
 }
 

@@ -32,9 +32,9 @@ class User extends Model {
     return bcrypt.compare(password, this.password_hash)
   }
 
-  /*static associate(models) {
-    this.belongsTo(models.File, { foreignKey: 'avatar_id', as: 'avatar' })
-  }*/
+  static associate(models) {
+    this.hasMany(models.Member, { as: 'members' })
+  }
 }
 
 module.exports = User
