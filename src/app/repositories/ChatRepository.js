@@ -1,4 +1,6 @@
 const Chat = require('../models/Chat')
+const Member = require('../models/Member')
+const User = require('../models/User')
 
 class ChatRepository {
   #chat
@@ -9,7 +11,25 @@ class ChatRepository {
 
   async read (where = {}) {
     const chat = where ? 
-      await this.#chat.findAll({ where }) :
+      await this.#chat.findAll({ 
+        where,
+        include: [
+          { 
+            model: Member,
+            as: 'members',
+            attributes: {
+              exclude: [ 'UserId', 'ChatId', 'createdAt', 'updatedAt' ]
+            },
+            include: [ 
+              { 
+                model: User,
+                as: 'user',
+                attributes: [ 'name' ]
+              }
+            ]
+          }
+        ]
+      }) :
       await this.#chat.findAll()
 
     if (!chat) return false
