@@ -15,10 +15,12 @@ const { SocketIo } = require('./SocketIo')
 class App {
     #port
     #server
+    #ioServer
 
     constructor() {
         this.#port = process.env.PORT || 5000
         this.#server = express()
+        this.#ioServer = new SocketIo(this.#server)
 
         this.#middlewares()
         this.#routes()
@@ -56,13 +58,15 @@ class App {
             .then(() => {
                 logger.info('~ database connection has been established successfully')
                 
-                SocketIo.start(this.#server).listen(this.#port, () => {
-                    logger.info(`~ server running on port ${this.#port}`)
-                })
-
-                /*this.#server.listen(this.#port, () => {
-                    logger.info(`~ server running on port ${this.#port}`)
-                })*/
+                if (this.#ioServer) {
+                    this.#ioServer.start(this.#server).listen(this.#port, () => {
+                        logger.info(`~ io server running on port ${this.#port}`)
+                    })
+                } else {
+                    this.#server.listen(this.#port, () => {
+                        logger.info(`~ ex server running on port ${this.#port}`)
+                    })
+                }
             })
             .catch(error => {
                 logger.error(`~ database connection error: ${error}`)

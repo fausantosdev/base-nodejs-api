@@ -5,9 +5,14 @@ const logger = require('../src/shared/utils/logger')
 
 class SocketIo {
     #io
+    #server
 
-    static start(server) {
-        const httpServer = createServer(server)
+    constructor (server) {
+        this.server = server
+    }
+
+    start() {
+        const httpServer = createServer(this.server)
 
         this.io = new Server(httpServer, {
             cors: {
