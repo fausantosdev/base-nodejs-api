@@ -59,11 +59,11 @@ class App {
                 
                 if (this.#ioServer) {
                     this.#ioServer.start(this.#server).listen(this.#port, () => {
-                        logger.info(`~ io server running on port ${this.#port}`)
+                        logger.info(`~ server running on port ${this.#port}`)
                     })
                 } else {
                     this.#server.listen(this.#port, () => {
-                        logger.info(`~ ex server running on port ${this.#port}`)
+                        logger.info(`~ server running on port ${this.#port}`)
                     })
                 }
             })

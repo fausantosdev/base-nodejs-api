@@ -25,9 +25,7 @@ class SocketIo {
           logger.info(`socket id: ${socket.id}`)
           this.#socket = socket
         })
-
-        logger.info('~ start socket.io server')
-
+        
         return httpServer
     }
 
