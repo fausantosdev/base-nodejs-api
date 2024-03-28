@@ -18,7 +18,7 @@ class ChatRepository {
             model: Member,
             as: 'members',
             attributes: {
-              exclude: [ 'UserId', 'ChatId', 'createdAt', 'updatedAt' ]
+              exclude: [ 'chat_id', 'UserId', 'ChatId', 'createdAt', 'updatedAt' ]
             },
             include: [ 
               { 
@@ -38,7 +38,25 @@ class ChatRepository {
   }
 
   async readOne (where) {
-    const chat = await this.#chat.findOne({ where })
+    const chat = await this.#chat.findOne({ 
+      where,
+      include: [
+        { 
+          model: Member,
+          as: 'members',
+          attributes: {
+            exclude: [ 'chat_id', 'UserId', 'ChatId', 'createdAt', 'updatedAt' ]
+          },
+          include: [ 
+            { 
+              model: User,
+              as: 'user',
+              attributes: [ 'name' ]
+            }
+          ]
+        }
+      ] 
+    })
     
     if (!chat) return false
 
