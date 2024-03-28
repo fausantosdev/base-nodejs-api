@@ -7,7 +7,7 @@ const CustomError = require('../../shared/utils/CustomError')
 
 const UserRepository = require('../repositories/UserRepository')
 
-const mailer = require('../../shared/services/mailer')
+const mailer = require('../../shared/lib/mailer')
 
 class AuthService {
     async signIn ({ email, password }) {
