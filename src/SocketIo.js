@@ -8,19 +8,19 @@ class SocketIo {
     #server
 
     constructor (server) {
-        this.server = server
+        this.#server = server
     }
 
     start() {
-        const httpServer = createServer(this.server)
+        const httpServer = createServer(this.#server)
 
-        this.io = new Server(httpServer, {
+        this.#io = new Server(httpServer, {
             cors: {
                 origin: '*'
             }
         })
 
-        this.io.on('connection', (socket) => {
+        this.#io.on('connection', (socket) => {
           logger.info(`socket id: ${socket.id}`)
         })
 
