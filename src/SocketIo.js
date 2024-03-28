@@ -17,11 +17,6 @@ class SocketIo {
           logger.info(`socket id: ${socket.id}`)
         })
 
-        server.use((req, res, next) => {
-            req.io = io
-
-            return next()
-        })
 
         logger.info('~ start socket.io server')
 
