@@ -1,7 +1,7 @@
 const { createServer } = require('http')
 const { Server } = require('socket.io')
 
-const logger = require('../src/shared/utils/logger')
+const logger = require('./logger')
 
 class SocketIo {
     #io

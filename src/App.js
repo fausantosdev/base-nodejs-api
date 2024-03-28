@@ -4,13 +4,12 @@ const cors = require('cors')
 const path = require('path')
 const rfs = require('rotating-file-stream')
 
+const logger = require('./shared/lib/logger')
+const { SocketIo } = require('./shared/lib/SocketIo')
+
 const routes = require('./app/routes')
 
-const logger = require('./shared/utils/logger')
-
 const { Database } = require('./database/sequelize')
-
-const { SocketIo } = require('./SocketIo')
 
 class App {
     #port
