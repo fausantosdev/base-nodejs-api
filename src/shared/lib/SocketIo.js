@@ -23,9 +23,9 @@ class SocketIo {
 
         this.#io.on('connection', (socket) => {
           logger.info(`socket id: ${socket.id}`)
-          this.#socket = socket
+          this.#server.request.io = socket
         })
-        
+
         return httpServer
     }
 
