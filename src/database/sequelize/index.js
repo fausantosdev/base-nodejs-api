@@ -1,5 +1,7 @@
 const Sequelize = require('sequelize')
 
+const logger = require('../../shared/lib/logger')
+
 const dbConfig = require('../../config/sequelize')
 
 const User = require('../../app/models/User')
@@ -16,8 +18,15 @@ class Database {
     this.#loadModels()
   }
 
-  init() {
-    return this.#connection.authenticate()
+  async init() {
+    try {
+      await this.#connection.authenticate()
+      logger.info(`~ database connection has been established successfully`)
+      return true
+    } catch (error) {
+      logger.error(`x database connection error: ${error}`)
+      return false
+    }
   }
 
   close() {

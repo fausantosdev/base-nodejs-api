@@ -52,24 +52,18 @@ class App {
         this.#server.use('/',routes)
     }
 
-    start() {
-        Database.init()
-            .then(() => {
-                logger.info('~ database connection has been established successfully')
-                
-                if (this.#ioServer) {
-                    this.#ioServer.start(this.#server).listen(this.#port, () => {
-                        logger.info(`~ server running on port ${this.#port}`)
-                    })
-                } else {
-                    this.#server.listen(this.#port, () => {
-                        logger.info(`~ server running on port ${this.#port}`)
-                    })
-                }
-            })
-            .catch(error => {
-                logger.error(`~ database connection error: ${error}`)
-            })
+    async start() {
+        if ( await Database.init() ) {
+            if (this.#ioServer) {
+                this.#ioServer.start(this.#server).listen(this.#port, () => {
+                    logger.info(`~ server running on port ${this.#port}`)
+                })
+            } else {
+                this.#server.listen(this.#port, () => {
+                    logger.info(`~ server running on port ${this.#port}`)
+                })
+            }
+        }
     }
 }
 
