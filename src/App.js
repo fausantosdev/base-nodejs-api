@@ -55,7 +55,7 @@ class App {
     async start() {
         if ( await Database.init() ) {
             if (this.#ioServer) {
-                this.#ioServer.start(this.#server).listen(this.#port, () => {
+                this.#ioServer.start().listen(this.#port, () => {
                     logger.info(`~ server running on port ${this.#port}`)
                 })
             } else {
