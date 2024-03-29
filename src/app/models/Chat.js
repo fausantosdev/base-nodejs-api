@@ -5,6 +5,7 @@ class Chat extends Model {
     super.init(
       {
         name: DataTypes.STRING,
+        user_id: DataTypes.NUMBER,
         type: DataTypes.ENUM('public', 'private'),
       },
       {
