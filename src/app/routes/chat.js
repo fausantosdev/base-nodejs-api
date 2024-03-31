@@ -6,6 +6,7 @@ const { verifyToken } = require('../middlewares/auth')
 
 const routes = new Router()
 
+routes.post('/', verifyToken, ChatController.store)
 routes.get('/:id?', verifyToken, ChatController.index)
 
 module.exports = routes
