@@ -5,7 +5,6 @@ const logger = require('./logger')
 
 class SocketIo {
     #io
-    #socket
     #server
 
     constructor (server) {
@@ -27,16 +26,6 @@ class SocketIo {
         })
 
         return httpServer
-    }
-
-    emit(event, data) {
-        this.#socket.send(event, data)
-    }
-
-    on(event) {
-        this.#socket.on(event, data)
-
-        return data
     }
 }
 
