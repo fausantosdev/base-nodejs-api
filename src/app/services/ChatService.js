@@ -42,6 +42,13 @@ class ChatService {
         return result
     }
 
+    async delete (where) {
+        const result = await ChatRepository.delete(where)
+        
+        if (!result) throw new CustomError('Chat não encontrado')
+
+        return true
+    }
 }
 
 module.exports = new ChatService()

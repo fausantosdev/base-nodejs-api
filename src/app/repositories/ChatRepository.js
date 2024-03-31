@@ -81,6 +81,16 @@ class ChatRepository {
     const updated = await chat.update(data)
 
     return updated
+  }
+
+  async delete (where) {
+    const chat = await this.#chat.findOne({ where })
+
+    if (!chat) return false
+
+    const deleted = chat.destroy()
+
+    return deleted
 }
 }
 

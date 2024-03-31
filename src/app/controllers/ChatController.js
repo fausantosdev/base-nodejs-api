@@ -99,6 +99,27 @@ class ChatController {
             })
         }
     }
+
+    async remove(req, res){
+        const id = req.params.id
+
+        try {
+            const result = await ChatService.delete({ id, user_id: req.user.id })
+            
+            return res.status(200).json({
+                status: true,
+                data: null,
+                message: ''
+            })
+
+        } catch (error) {
+            return res.status(error.code || 500).json({
+                status: false,
+                data: null,
+                message: error.message
+            })
+        } 
+    }
 }
 
 module.exports = new ChatController()
