@@ -66,6 +66,39 @@ class ChatController {
             })
         }
     }
+  
+    async update(req, res){
+        const { id } = req.params
+
+        const schema = Yup.object().shape({
+            name: Yup.string().min(2, 'O nome do chat precisa ter dois ou mais caracteres').optional(),
+            type: Yup.string().optional()
+        })
+
+        try {
+            await schema.validate(req.body, { abortEarly: false })
+
+            const result = await ChatService.update(req.body, { id, user_id: req.user.id })
+
+            return res.status(200).json({
+                status: true,
+                data: result,
+                message: null
+            })
+
+        } catch (error) {
+            const err = {
+                code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
+                message: error instanceof Yup.ValidationError ? error.errors : error.message
+            }
+
+            return res.status(err.code).json({
+                status: false,
+                data: null,
+                message: err.message
+            })
+        }
+    }
 }
 
 module.exports = new ChatController()

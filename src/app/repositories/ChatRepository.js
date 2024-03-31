@@ -72,6 +72,16 @@ class ChatRepository {
 
     return chat
   }
+
+  async update (data, where) {
+    const chat = await this.#chat.findOne({ where })
+
+    if (!chat) return false
+
+    const updated = await chat.update(data)
+
+    return updated
+}
 }
 
 module.exports = new ChatRepository()

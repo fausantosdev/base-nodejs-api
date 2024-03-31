@@ -8,5 +8,6 @@ const routes = new Router()
 
 routes.post('/', verifyToken, ChatController.store)
 routes.get('/:id?', verifyToken, ChatController.index)
+routes.put('/:id', verifyToken, ChatController.update)
 
 module.exports = routes

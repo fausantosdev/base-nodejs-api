@@ -31,6 +31,17 @@ class ChatService {
 
         return result
     }
+
+    async update (data, where) {
+        if ( Object.keys(data).length === 0 ) throw new CustomError('Nenhum dado enviado', 400)
+
+        const result = await ChatRepository.update(data, where)
+
+        if (!result) throw new CustomError('Chat não encontrado') 
+
+        return result
+    }
+
 }
 
 module.exports = new ChatService()
