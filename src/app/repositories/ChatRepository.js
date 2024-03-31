@@ -9,6 +9,16 @@ class ChatRepository {
     this.#chat = Chat
   }
 
+  async create ({ creator, name, type }) {
+    const chat = await this.#chat.create({
+      user_id: creator,
+      name,
+      type
+    })
+
+    return chat
+  }
+
   async read (where = {}) {
     const chat = where ? 
       await this.#chat.findAll({ 
