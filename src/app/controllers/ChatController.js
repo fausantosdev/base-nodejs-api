@@ -30,6 +30,31 @@ class ChatController {
         }
     }
 
+    async getChatsByUser(req, res) {
+        const { id, chatId } = req.params
+
+        let result = null
+        
+        try {
+            chatId ?
+                result = await ChatService.readOne({ id: chatId, user_id: id }) :
+                result = await ChatService.read({ user_id: id })
+
+            return res.status(200).json({
+                status: true,
+                data: result,
+                message: ''
+            })      
+        } catch (error) {
+            return res.status(error.code || 500).json({
+                status: false,
+                data: null,
+                message: error.message,
+                stack: error.stack
+            })
+        }
+    }
+
     async store(req, res){
         try {
             const schema = Yup.object().shape({
