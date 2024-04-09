@@ -5,14 +5,19 @@ const authConfig = require('../../config/auth')
 
 const CustomError = require('../../shared/utils/CustomError')
 
-const UserRepository = require('../repositories/UserRepository')
+const { UserRepository } = require('../repositories/UserRepository')
 
 const mailer = require('../../shared/lib/mailer')
 
 class AuthService {
-    async signIn ({ email, password }) {
-                    
-        const user = await UserRepository.readOne({ email })
+    #userRepository
+
+    constructor (  ) {
+        this.#userRepository = new UserRepository()
+    }
+
+    signIn = async ({ email, password }) => {                    
+        const user = await this.#userRepository.readOne({ email })
 
         if(!user) throw new CustomError('Email não cadastrado no sistema')
 
@@ -20,7 +25,7 @@ class AuthService {
 
         const { id, username, type } = user
 
-        const token = this.generateToken({ user: { id, username, email, type } })
+        const token = this.#generateToken({ user: { id, username, email, type } })
 
         return {
             user: {
@@ -31,24 +36,23 @@ class AuthService {
         }
     }
 
-    async signUp ({ name, username, email, password }) {
-
-        const usernameExixts = await UserRepository.readOne({ username })
+    signUp = async ({ name, username, email, password }) => {
+        const usernameExixts = await this.#userRepository.readOne({ username })
 
         if (usernameExixts) throw new CustomError('Username já está sendo utilizado')
 
-        const emailExixts = await UserRepository.readOne({ email })
+        const emailExixts = await this.#userRepository.readOne({ email })
 
         if (emailExixts) throw new CustomError('E-mail já está sendo utilizado')
 
-        const result = await UserRepository.create({
+        const result = await this.#userRepository.create({
             name,
             username,
             email,
             password
         })
 
-        const token = this.generateToken({ 
+        const token = this.#generateToken({ 
             user: { 
                 id: result.id, 
                 username: result.username,
@@ -72,18 +76,18 @@ class AuthService {
         return result
     }
 
-    async refreshToken (token) {
-        const decoded = this.decodeToken(token)
+    refreshToken = async (token) => {
+        const decoded = this.#decodeToken(token)
 
         const { user } = decoded
 
-        const userExists = await UserRepository.readOne({ id: user.id })
+        const userExists = await this.#userRepository.readOne({ id: user.id })
 
         if (!userExists) throw new CustomError('Token inválido [rt]')
 
         const { id, username, email, type } = userExists
 
-        const newToken = this.generateToken({ 
+        const newToken = this.#generateToken({ 
             user: { 
                 id, 
                 username,
@@ -101,8 +105,8 @@ class AuthService {
         }
     }
 
-    async forgotPassword(email) {
-        const user = await UserRepository.readOne({ email })
+    forgotPassword = async (email) => {
+        const user = await this.#userRepository.readOne({ email })
 
         if(!user) throw new CustomError('E-mail não cadastrado no sistema')
         
@@ -112,7 +116,7 @@ class AuthService {
 
         now.setHours(now.getHours() + 1)// Expira em 1 hora
 
-        const updated = await UserRepository.update({ password_reset_token: token, password_reset_expires: now }, { id: user.id })
+        const updated = await this.#userRepository.update({ password_reset_token: token, password_reset_expires: now }, { id: user.id })
 
         if(!updated) throw new CustomError('Ocorreu um erro ao redefinir sua senha, por favor tente mais tarde. [1]')
 
@@ -132,8 +136,8 @@ class AuthService {
         }
     }
 
-    async resetPassword (token, email, newPassword) {
-        const user = await UserRepository.readOne({ email })
+    resetPassword = async (token, email, newPassword) => {
+        const user = await this.#userRepository.readOne({ email })
 
         if (!user) throw new CustomError('Email não cadastrado no sistema')
         
@@ -144,7 +148,7 @@ class AuthService {
  
         if (now > user.passwordResetExpires) throw new CustomError('Token expirado, solicite um novo')
     
-        const result = await UserRepository.update({
+        const result = await this.#userRepository.update({
             password: newPassword,
             password_reset_token: null,
             password_reset_expires: null
@@ -155,14 +159,14 @@ class AuthService {
         return true
     }
 
-    generateToken (payload) {
+    #generateToken = (payload) => {
         return sign(payload, authConfig.secret, { expiresIn: authConfig.expiresIn })
     }
 
-    decodeToken (token) {
+    #decodeToken = (token) => {
         return verify(token, authConfig.secret)
     }
 }
 
-module.exports = new AuthService()
+module.exports = { AuthService }
 

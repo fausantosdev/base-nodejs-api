@@ -11,7 +11,7 @@ class UserRepository {
         this.#user = User
     }
 
-    async create ({ name, username, email, password }) {  
+    create = async ({ name, username, email, password }) => {  
         const user = await this.#user.create({
             name,
             username,
@@ -22,7 +22,7 @@ class UserRepository {
         return user
     }
 
-    async read (where = {}) {
+    read = async (where = {}) => {
         const user = where ? 
             await this.#user.findAll({ where }) :
             await this.#user.findAll()
@@ -32,7 +32,7 @@ class UserRepository {
         return user
     }
 
-    async readOne (where) {
+    readOne = async (where) => {
         const user = await this.#user.findOne({ where })
 
         if (!user) return false
@@ -40,7 +40,7 @@ class UserRepository {
         return user
     }
 
-    async update (data, where) {
+    update = async (data, where) => {
         const user = await this.#user.findOne({ where })
 
         if (!user) return false
@@ -50,7 +50,7 @@ class UserRepository {
         return updated
     }
 
-    async delete (where) {
+    delete = async (where) => {
         const user = await this.#user.findOne({ where })
 
         if (!user) return false // Retorna false caso não exista
@@ -61,4 +61,4 @@ class UserRepository {
     }
 }
 
-module.exports = new UserRepository()
+module.exports = { UserRepository }

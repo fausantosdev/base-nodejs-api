@@ -7,7 +7,7 @@ class MemberRepository {
         this.#member = Member
     }
 
-    async create ({ user_id, chat_id }) {  
+    create = async ({ user_id, chat_id }) => {  
         const member = await this.#member.create({
             user_id,
             chat_id
@@ -16,7 +16,7 @@ class MemberRepository {
         return member
     }
 
-    async read (where = {}) {
+    read = async (where = {}) => {
         const member = where ? 
             await this.#member.findAll({ where }) :
             await this.#member.findAll()
@@ -26,7 +26,7 @@ class MemberRepository {
         return member
     }
 
-    async readOne (where) {
+    readOne = async (where) => {
         const member = await this.#member.findOne({ where })
 
         if (!member) return false
@@ -34,7 +34,7 @@ class MemberRepository {
         return member
     }
 
-    async update (data, where) {
+    update = async (data, where) => {
         const member = await this.#member.findOne({ where })
 
         if (!member) return false
@@ -44,7 +44,7 @@ class MemberRepository {
         return updated
     }
 
-    async delete (where) {
+    delete = async (where) => {
         const member = await this.#member.findOne({ where })
 
         if (!member) return false // Retorna false caso não exista
@@ -55,4 +55,4 @@ class MemberRepository {
     }
 }
 
-module.exports = new MemberRepository()
+module.exports = { MemberRepository }

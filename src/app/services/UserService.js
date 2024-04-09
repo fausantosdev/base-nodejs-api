@@ -1,22 +1,27 @@
 const CustomError = require('../../shared/utils/CustomError')
-const UserRepository = require('../repositories/UserRepository')
+const { UserRepository } = require('../repositories/UserRepository')
 
 /**
  * Regras de negócio
  */
 
 class UserService {
-    async create ({ name, username, email, password }) {
+    #userRepository
 
-        const usernameExixts = await UserRepository.readOne({ username })
+    constructor () {
+        this.#userRepository = new UserRepository()
+    }
+
+    create = async ({ name, username, email, password }) => {
+        const usernameExixts = await this.#userRepository.readOne({ username })
 
         if (usernameExixts) throw new CustomError('Username já está sendo utilizado')
 
-        const emailExixts = await UserRepository.readOne({ email })
+        const emailExixts = await this.#userRepository.readOne({ email })
 
         if (emailExixts) throw new CustomError('E-mail já está sendo utilizado')
 
-        const result = await UserRepository.create({
+        const result = await this.#userRepository.create({
             name,
             username,
             email,
@@ -26,38 +31,38 @@ class UserService {
         return result
     }
 
-    async read (where) {
-        const result = await UserRepository.read(where)// <- { name: name }
+    read = async (where) => {
+        const result = await this.#userRepository.read(where)// <- { name: name }
 
         if ( !result ) throw new CustomError('Usuário não encontrado')
 
         return result
     }
 
-    async readOne (where) {
-        const result = await UserRepository.readOne(where)
+    readOne = async (where) => {
+        const result = await this.#userRepository.readOne(where)
 
         if ( !result ) throw new CustomError('Usuário não encontrado')
 
         return result
     }
 
-    async update (data, where) {
+    update = async (data, where) => {
         if ( Object.keys(data).length === 0 ) throw new CustomError('Nenhum dado enviado', 400)
 
         /*
             LEMBRAR: validar campos unicos para evitar que atualize com mesmo nome dos outros
         */
 
-        const result = await UserRepository.update(data, where)// -> { name: Maria }, { id: 332 }
+        const result = await this.#userRepository.update(data, where)// -> { name: Maria }, { id: 332 }
 
         if (!result) throw new CustomError('Usuário não encontrado') 
 
         return result
     }
 
-    async delete (where) {
-        const result = await UserRepository.delete(where)// -> { name: Maria } or { id: 21 }
+    delete = async (where) => {
+        const result = await this.#userRepository.delete(where)// -> { name: Maria } or { id: 21 }
         
         if (!result) throw new CustomError('Usuário não encontrado') 
 
@@ -65,4 +70,4 @@ class UserService {
     }
 }
 
-module.exports = new UserService()
+module.exports = { UserService }

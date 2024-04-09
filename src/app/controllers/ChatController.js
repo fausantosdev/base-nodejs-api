@@ -2,18 +2,24 @@ const Yup = require('yup')
 
 const { convertErrorCode } = require('../../shared/utils/functions')
 
-const ChatService = require('../services/ChatService')
+const { ChatService } = require('../services/ChatService')
 
 class ChatController {
-    async index(req, res) {
+    #chatService
+
+    constructor () {
+        this.#chatService = new ChatService()
+    }
+
+    index = async (req, res) => {
         const { id } = req.params
 
         let result = null
 
         try {
             id ?
-                result = await ChatService.readOne({ id }) :
-                result = await ChatService.read() 
+                result = await this.#chatService.readOne({ id }) :
+                result = await this.#chatService.read() 
 
             return res.status(200).json({
                 status: true,
@@ -30,15 +36,15 @@ class ChatController {
         }
     }
 
-    async getChatsByUser(req, res) {
+    getChatsByUser = async (req, res) => {
         const { id, chatId } = req.params
 
         let result = null
         
         try {
             chatId ?
-                result = await ChatService.readOne({ id: chatId, user_id: id }) :
-                result = await ChatService.read({ user_id: id })
+                result = await this.#chatService.readOne({ id: chatId, user_id: id }) :
+                result = await this.#chatService.read({ user_id: id })
 
             return res.status(200).json({
                 status: true,
@@ -55,7 +61,7 @@ class ChatController {
         }
     }
 
-    async store(req, res){
+    store = async (req, res) => {
         try {
             const schema = Yup.object().shape({
                 name: Yup.string().min(2, 'O nome do chat precisa ter dois ou mais caracteres'),
@@ -65,7 +71,7 @@ class ChatController {
     
             const { name, users, type } = await schema.validate(req.body, { abortEarly: false })
 
-            const result = await ChatService.create({
+            const result = await this.#chatService.create({
                 creatorId: req.user.id,
                 name, 
                 type, 
@@ -92,7 +98,7 @@ class ChatController {
         }
     }
   
-    async update(req, res){
+    update = async (req, res) => {
         const { id } = req.params
 
         const schema = Yup.object().shape({
@@ -103,7 +109,7 @@ class ChatController {
         try {
             await schema.validate(req.body, { abortEarly: false })
 
-            const result = await ChatService.update(req.body, { id, user_id: req.user.id })
+            const result = await this.#chatService.update(req.body, { id, user_id: req.user.id })
 
             return res.status(200).json({
                 status: true,
@@ -125,11 +131,11 @@ class ChatController {
         }
     }
 
-    async remove(req, res){
+    remove = async (req, res) => {
         const id = req.params.id
 
         try {
-            const result = await ChatService.delete({ id, user_id: req.user.id })
+            const result = await this.#chatService.delete({ id, user_id: req.user.id })
             
             return res.status(200).json({
                 status: true,
@@ -147,4 +153,4 @@ class ChatController {
     }
 }
 
-module.exports = new ChatController()
+module.exports = { ChatController }

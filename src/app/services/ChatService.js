@@ -1,11 +1,24 @@
 const CustomError = require('../../shared/utils/CustomError')
-const ChatRepository = require('../repositories/ChatRepository')
+
+const { ChatRepository } = require('../repositories/ChatRepository')
+const { MemberRepository } = require('../repositories/MemberRepository')
+const { UserRepository } = require('../repositories/UserRepository')
 
 class ChatService {
-    async create({ creatorId, name, type, usersIds = []}) {
+    #chatRepository
+    #memberRepository
+    #userRepository
+ 
+    constructor () {
+        this.#chatRepository = new ChatRepository()
+        this.#memberRepository = new MemberRepository()
+        this.#userRepository = new UserRepository()
+    }
+
+    create = async ({ creatorId, name, type, usersIds = []}) => {
         usersIds.push(creatorId)
 
-        const result = await ChatRepository.create({
+        const result = await this.#chatRepository.create({
             creator: creatorId,
             name,
             type
@@ -14,39 +27,53 @@ class ChatService {
         return result
     }
 
-    async read (where) {
-        const result = await ChatRepository.read(where)
+    read = async (where) => {
+        const result = await this.#chatRepository.read(where)
         
         if ( !result ) throw new CustomError('Chat não encontrado')
 
         return result
     }
 
-    async readOne (where) {
-        const result = await ChatRepository.readOne(where)
+    readOne = async (where) => {
+        const result = await this.#chatRepository.readOne(where)
 
         if ( !result ) throw new CustomError('Chat não encontrado')
 
         return result
     }
 
-    async update (data, where) {
+    update = async (data, where) => {
         if ( Object.keys(data).length === 0 ) throw new CustomError('Nenhum dado enviado', 400)
 
-        const result = await ChatRepository.update(data, where)
+        const result = await this.#chatRepository.update(data, where)
 
         if (!result) throw new CustomError('Chat não encontrado') 
 
         return result
     }
 
-    async delete (where) {
-        const result = await ChatRepository.delete(where)
+    delete = async (where) => {
+        const result = await this.#chatRepository.delete(where)
         
         if (!result) throw new CustomError('Chat não encontrado')
 
         return true
     }
+
+    addMember = async ({ user_id, chat_id }) => {
+        const userExists = await this.#userRepository.readOne({ id: user_id })
+
+        if (!userExists) throw new CustomError('Usuário não encontrado')
+        
+        const result = await this.#chatRepository.readOne({ id: chat_id })
+
+        if (!result) throw new CustomError('Chat não encontrado')
+
+        //const addedMember = await this.#memberRepository.c({ user_id, chat_id })
+
+        //console.log(addedMember)
+    }
 }
 
-module.exports = new ChatService()
+module.exports = { ChatService }

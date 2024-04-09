@@ -1,17 +1,18 @@
 const { Router } = require('express')
 
-const AuthController = require('../controllers/AuthController')
+const { AuthController } = require('../controllers/AuthController')
 
 const { verifyToken } = require('../middlewares/auth')
 
 const routes = new Router()
 
-routes.post('/sign-up', AuthController.signUp)
-routes.post('/sign-in', AuthController.signIn)
-routes.post('/forgot-password', AuthController.forgotPassword)
-routes.post('/reset-password', AuthController.resetPassword)
+const authController = new AuthController()
 
-routes.post('/logout', verifyToken, AuthController.logout)
-routes.post('/token-refresh', verifyToken, AuthController.tokenRefresh)
+routes.post('/sign-up', authController.signUp)
+routes.post('/sign-in', authController.signIn)
+routes.post('/forgot-password', authController.forgotPassword)
+routes.post('/reset-password', authController.resetPassword)
+routes.post('/token-refresh', verifyToken, authController.tokenRefresh)
+routes.post('/logout', verifyToken, authController.logout)
 
 module.exports = routes

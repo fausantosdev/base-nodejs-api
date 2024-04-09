@@ -9,7 +9,7 @@ class ChatRepository {
     this.#chat = Chat
   }
 
-  async create ({ creator, name, type }) {
+  create = async ({ creator, name, type }) => {
     const chat = await this.#chat.create({
       user_id: creator,
       name,
@@ -19,7 +19,7 @@ class ChatRepository {
     return chat
   }
 
-  async read (where = {}) {
+  read = async (where = {}) => {
     const chat = where ? 
       await this.#chat.findAll({ 
         where,
@@ -47,7 +47,7 @@ class ChatRepository {
     return chat
   }
 
-  async readOne (where) {
+  readOne = async (where) => {
     const chat = await this.#chat.findOne({ 
       where,
       include: [
@@ -73,7 +73,7 @@ class ChatRepository {
     return chat
   }
 
-  async update (data, where) {
+  update = async (data, where) => {
     const chat = await this.#chat.findOne({ where })
 
     if (!chat) return false
@@ -83,7 +83,7 @@ class ChatRepository {
     return updated
   }
 
-  async delete (where) {
+  delete = async (where) => {
     const chat = await this.#chat.findOne({ where })
 
     if (!chat) return false
@@ -91,7 +91,7 @@ class ChatRepository {
     const deleted = chat.destroy()
 
     return deleted
-}
+  }
 }
 
-module.exports = new ChatRepository()
+module.exports = { ChatRepository }

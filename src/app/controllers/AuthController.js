@@ -2,12 +2,18 @@ const Yup = require('yup')
 
 const { convertErrorCode } = require('../../shared/utils/functions')
 
-const AuthService = require('../services/AuthService')
+const { AuthService } = require('../services/AuthService')
 
 //const RecoverPasswordService = require('../services/auth/RecoverPasswordService')
 
 class AuthController {
-    async signIn(req, res) {
+    #authService
+
+    constructor () {
+        this.#authService = new AuthService()
+    }
+
+    signIn = async (req, res) => {
         try {
             const schema = Yup.object().shape({
                 email: Yup.string().email().required('E-mail é obrigatório'),
@@ -16,7 +22,7 @@ class AuthController {
             
             await schema.validate(req.body, { abortEarly: false })
 
-            const result = await AuthService.signIn(req.body)
+            const result = await this.#authService.signIn(req.body)
 
             return res.json({
                 status: true,
@@ -37,7 +43,7 @@ class AuthController {
         }     
     }
 
-    async signUp(req, res){   
+    signUp = async (req, res) => {   
         try {
             const schema = Yup.object().shape({
                 name: Yup.string().required('Nome é obrigatório'),
@@ -48,7 +54,7 @@ class AuthController {
     
             await schema.validate(req.body, { abortEarly: false })
 
-            const result = await AuthService.signUp(req.body)
+            const result = await this.#authService.signUp(req.body)
 
             return res.status(201).json({
                 status: true,
@@ -70,11 +76,11 @@ class AuthController {
         }
     }
 
-    async tokenRefresh (req, res) {
+    tokenRefresh = async (req, res) => {
         const token = req.headers.authorization.split(' ')[1]
 
         try {
-            const result = await AuthService.refreshToken(token)
+            const result = await this.#authService.refreshToken(token)
 
             return res.status(200).json({
                 status: true,
@@ -90,7 +96,7 @@ class AuthController {
         }
     }
 
-    async forgotPassword (req, res) {
+    forgotPassword = async (req, res) => {
         const { email } = req.body
 
         try {
@@ -100,7 +106,7 @@ class AuthController {
 
             await schema.validate(req.body, { abortEarly: false })
 
-            const result = await AuthService.forgotPassword(email)
+            const result = await this.#authService.forgotPassword(email)
 
             return res.status(200).json({
                 status: true,
@@ -121,7 +127,7 @@ class AuthController {
         }
     }
 
-    logout(req, res) {
+    logout = (req, res) => {
         try {
             delete req.user
 
@@ -139,7 +145,7 @@ class AuthController {
         }
     }
 
-    async resetPassword (req, res) {
+    resetPassword = async (req, res) => {
         const { token, email, password } = req.body
 
         try {
@@ -151,7 +157,7 @@ class AuthController {
 
             await schema.validate(req.body, { abortEarly: false })
 
-            const result = await AuthService.resetPassword(token, email, password)
+            const result = await this.#authService.resetPassword(token, email, password)
 
             return res.status(200).json({
                 status: true,
@@ -173,4 +179,4 @@ class AuthController {
     }
 }
 
-module.exports = new AuthController()
+module.exports = { AuthController }

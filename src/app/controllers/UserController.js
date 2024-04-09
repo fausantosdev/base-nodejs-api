@@ -2,18 +2,24 @@ const Yup = require('yup')
 
 const { convertErrorCode } = require('../../shared/utils/functions')
 
-const UserService = require('../services/UserService')
+const { UserService } = require('../services/UserService')
 
 class UserController {
-    async index(req, res) {
+    #userService
+
+    constructor () {
+        this.#userService = new UserService()
+    }
+
+    index = async (req, res) => {
         const { id } = req.params
 
         let result = null
 
         try {
             id ?
-                result = await UserService.readOne({ id }) :
-                result = await UserService.read() 
+                result = await this.#userService.readOne({ id }) :
+                result = await this.#userService.read() 
 
             return res.status(200).json({
                 status: true,
@@ -29,7 +35,7 @@ class UserController {
         }
     }
 
-    async store(req, res){   
+    store = async (req, res) => {   
         try {
             const schema = Yup.object().shape({
                 name: Yup.string().required('Nome é obrigatório'),
@@ -40,7 +46,7 @@ class UserController {
     
             await schema.validate(req.body, { abortEarly: false })
 
-            const result = await UserService.create(req.body)
+            const result = await this.#userService.create(req.body)
 
             return res.status(201).json({
                 status: true,
@@ -62,7 +68,7 @@ class UserController {
         }
     }
 
-    async update(req, res){
+    update = async (req, res) =>{
         const { id } = req.params
 
         try {
@@ -76,7 +82,7 @@ class UserController {
                 await schema.validate(req.body, { abortEarly: false })
             }
 
-            const result = await UserService.update(req.body, { id })
+            const result = await this.#userService.update(req.body, { id })
 
             return res.status(200).json({
                 status: true,
@@ -98,11 +104,11 @@ class UserController {
         }
     }
 
-    async remove(req, res){
+    remove = async (req, res) => {
         const id = req.params.id
 
         try {
-            const result = await UserService.delete({ id })
+            const result = await this.#userService.delete({ id })
             
             return res.status(200).json({
                 status: true,
@@ -120,4 +126,4 @@ class UserController {
     }
 }
 
-module.exports = new UserController()
+module.exports = { UserController }

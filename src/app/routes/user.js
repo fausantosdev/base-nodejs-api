@@ -1,18 +1,17 @@
 const { Router } = require('express')
 
-const UserController = require('../controllers/UserController')
-const ChatController = require('../controllers/ChatController')
+const { UserController } = require('../controllers/UserController')
 
 const { checkUserOrIsAdmin } = require('../middlewares/auth')
 
 const routes = new Router()
 
-routes.post('/',UserController.store)
+const userController = new UserController()
 
-routes.get('/:id?', checkUserOrIsAdmin, UserController.index)
-routes.put('/:id', checkUserOrIsAdmin, UserController.update)
-routes.delete('/:id', checkUserOrIsAdmin, UserController.remove)
+routes.post('/', userController.store)
 
-routes.get('/:id/chats/:chatId?', checkUserOrIsAdmin, ChatController.getChatsByUser)
+routes.get('/:id?', checkUserOrIsAdmin, userController.index)
+routes.put('/:id', checkUserOrIsAdmin, userController.update)
+routes.delete('/:id', checkUserOrIsAdmin, userController.remove)
 
 module.exports = routes
