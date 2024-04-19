@@ -3,7 +3,7 @@ const crypto = require('crypto')
 
 const authConfig = require('../../config/auth')
 
-const CustomError = require('../../shared/utils/CustomError')
+const { AppError } = require('../../shared/utils/app-error')
 
 const { UserRepository } = require('../repositories/UserRepository')
 
@@ -12,16 +12,16 @@ const mailer = require('../../shared/lib/mailer')
 class AuthService {
     #userRepository
 
-    constructor (  ) {
+    constructor () {
         this.#userRepository = new UserRepository()
     }
 
     signIn = async ({ email, password }) => {                    
         const user = await this.#userRepository.readOne({ email })
 
-        if(!user) throw new CustomError('Email não cadastrado no sistema')
+        if(!user) throw new AppError('Email não cadastrado no sistema')
 
-        if(!(await user.checkPassword(password))) throw new CustomError('Senha incorreta')
+        if(!(await user.checkPassword(password))) throw new AppError('Senha incorreta')
 
         const { id, username, type } = user
 
@@ -39,11 +39,11 @@ class AuthService {
     signUp = async ({ name, username, email, password }) => {
         const usernameExixts = await this.#userRepository.readOne({ username })
 
-        if (usernameExixts) throw new CustomError('Username já está sendo utilizado')
+        if (usernameExixts) throw new AppError('Username já está sendo utilizado')
 
         const emailExixts = await this.#userRepository.readOne({ email })
 
-        if (emailExixts) throw new CustomError('E-mail já está sendo utilizado')
+        if (emailExixts) throw new AppError('E-mail já está sendo utilizado')
 
         const result = await this.#userRepository.create({
             name,
@@ -83,7 +83,7 @@ class AuthService {
 
         const userExists = await this.#userRepository.readOne({ id: user.id })
 
-        if (!userExists) throw new CustomError('Token inválido [rt]')
+        if (!userExists) throw new AppError('Token inválido [rt]')
 
         const { id, username, email, type } = userExists
 
@@ -108,7 +108,7 @@ class AuthService {
     forgotPassword = async (email) => {
         const user = await this.#userRepository.readOne({ email })
 
-        if(!user) throw new CustomError('E-mail não cadastrado no sistema')
+        if(!user) throw new AppError('E-mail não cadastrado no sistema')
         
         const token = crypto.randomBytes(20).toString('hex')// Gera o token
 
@@ -118,7 +118,7 @@ class AuthService {
 
         const updated = await this.#userRepository.update({ password_reset_token: token, password_reset_expires: now }, { id: user.id })
 
-        if(!updated) throw new CustomError('Ocorreu um erro ao redefinir sua senha, por favor tente mais tarde. [1]')
+        if(!updated) throw new AppError('Ocorreu um erro ao redefinir sua senha, por favor tente mais tarde. [1]')
 
         const mailSended = await mailer.sendMail({
             from: 'flavio-_santos@hotmail.com',
@@ -139,14 +139,14 @@ class AuthService {
     resetPassword = async (token, email, newPassword) => {
         const user = await this.#userRepository.readOne({ email })
 
-        if (!user) throw new CustomError('Email não cadastrado no sistema')
+        if (!user) throw new AppError('Email não cadastrado no sistema')
         
         // Verificar se o token for nulo?
-        if (token !== user.password_reset_token) throw new CustomError('Token inválido')
+        if (token !== user.password_reset_token) throw new AppError('Token inválido')
         
         const now = new Date()
  
-        if (now > user.passwordResetExpires) throw new CustomError('Token expirado, solicite um novo')
+        if (now > user.passwordResetExpires) throw new AppError('Token expirado, solicite um novo')
     
         const result = await this.#userRepository.update({
             password: newPassword,
@@ -154,7 +154,7 @@ class AuthService {
             password_reset_expires: null
         }, { id: user.id })
 
-        if (!result) throw new CustomError('Ocorreu um erro ao atualizar sua senha, por favor, tente novamente')
+        if (!result) throw new AppError('Ocorreu um erro ao atualizar sua senha, por favor, tente novamente')
 
         return true
     }
