@@ -4,6 +4,7 @@ const path = require('path')
 
 const logger = require('./shared/lib/logger')
 const { SocketIo } = require('./shared/lib/SocketIo')
+const { GlobalErrorHandler } = require('./shared/utils/global-error-handler')
 const { httpLogs } = require('./shared/lib/http-logs')
 
 const { Database } = require('./database/sequelize')
@@ -33,6 +34,8 @@ class App {
 
         // Rota para os arquivos estáticos(imagens) dos posts.
         this.#server.use('/files', express.static(path.resolve(__dirname, '..', 'tmp', 'uploads')))
+        
+        this.#server.use(GlobalErrorHandler)
     }
 
     #routes() {
