@@ -1,15 +1,14 @@
 const express = require('express')
-const morgan = require('morgan')
 const cors = require('cors')
 const path = require('path')
-const rfs = require('rotating-file-stream')
 
 const logger = require('./shared/lib/logger')
 const { SocketIo } = require('./shared/lib/SocketIo')
-
-const routes = require('./app/routes')
+const { httpLogs } = require('./shared/lib/http-logs')
 
 const { Database } = require('./database/sequelize')
+
+const routes = require('./app/routes')
 
 class App {
     #port
@@ -28,19 +27,7 @@ class App {
     #middlewares() {
         this.#server.use(express.json())
 
-        if(process.env.PRODUCTION)
-        {
-            let accessLogStream = rfs.createStream('request.log', {
-                interval: '1d', // rotate daily
-                path: path.join(path.resolve(__dirname, '..'), 'log')
-            })
-
-            this.#server.use(morgan('combined', { stream: accessLogStream }))
-        }
-        else
-        {
-            this.#server.use(morgan('dev'))
-        }  
+        httpLogs(this.#server)
 
         this.#server.use(cors())
 
