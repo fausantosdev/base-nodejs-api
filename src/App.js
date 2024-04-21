@@ -3,7 +3,7 @@ const cors = require('cors')
 const path = require('path')
 
 const logger = require('./shared/lib/logger')
-const { SocketIo } = require('./shared/lib/SocketIo')
+const { SocketIo } = require('./shared/lib/socket-io-server')
 const { GlobalErrorHandler } = require('./shared/utils/global-error-handler')
 const { httpLogs } = require('./shared/lib/http-logs')
 
