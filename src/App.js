@@ -25,7 +25,7 @@ class App {
         this.#routes()
     }
 
-    #middlewares() {
+    #middlewares = () => {
         this.#server.use(express.json())
 
         httpLogs(this.#server)
@@ -38,11 +38,11 @@ class App {
         this.#server.use(GlobalErrorHandler)
     }
 
-    #routes() {
+    #routes = () => {
         this.#server.use('/',routes)
     }
 
-    async start() {
+    start = async () => {
         if ( await Database.init() ) {
             if (this.#ioServer) {
                 this.#ioServer.start().listen(this.#port, () => {
