@@ -9,7 +9,7 @@ const { httpLogs } = require('./shared/lib/http-logs')
 
 const { Database } = require('./database/sequelize')
 
-const routes = require('./app/routes')
+const routes = require('./routes')
 
 class App {
     #port
