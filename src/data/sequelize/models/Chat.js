@@ -21,4 +21,4 @@ class Chat extends Model {
   }
 }
 
-module.exports = Chat
+module.exports = { Chat }

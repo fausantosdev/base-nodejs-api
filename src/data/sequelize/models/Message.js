@@ -17,4 +17,4 @@ class Message extends Model {
   }
 }
 
-module.exports = Message
+module.exports = { Message }

@@ -29,4 +29,4 @@ class Member extends Model {
   }
 }
 
-module.exports = Member
+module.exports = { Member }
