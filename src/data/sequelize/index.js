@@ -4,9 +4,9 @@ const logger = require('../../shared/lib/logger')
 
 const dbConfig = require('../../config/sequelize')
 
-const User = require('../../app/models/User')
-const Chat = require('../../app/models/Chat')
-const Member = require('../../app/models/Member')
+const User = require('./models/User')
+const Chat = require('./models/Chat')
+const Member = require('./models/Member')
 
 const models = [ User, Chat, Member ]
 

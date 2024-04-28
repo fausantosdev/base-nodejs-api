@@ -2,7 +2,7 @@ const { resolve } = require('path');
 
 module.exports = {
   'config': resolve(__dirname, 'src', 'config', 'sequelize.js'),
-  'models-path': resolve(__dirname, 'src', 'app', 'models'),
+  'models-path': resolve(__dirname, 'src', 'data', 'sequelize', 'models'),
   'seeders-path': resolve(__dirname, 'src', 'data', 'sequelize', 'seeders'),
   'migrations-path': resolve(__dirname, 'src', 'data', 'sequelize', 'migrations')
 };

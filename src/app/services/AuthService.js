@@ -5,7 +5,7 @@ const authConfig = require('../../config/auth')
 
 const { AppError } = require('../../shared/utils/app-error')
 
-const { UserRepository } = require('../repositories/UserRepository')
+const { UserRepository } = require('../../data/sequelize/repositories/UserRepository')
 
 const mailer = require('../../shared/lib/mailer')
 

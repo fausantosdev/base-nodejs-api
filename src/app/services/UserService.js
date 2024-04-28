@@ -1,5 +1,5 @@
 const { AppError } = require('../../shared/utils/app-error')
-const { UserRepository } = require('../repositories/UserRepository')
+const { UserRepository } = require('../../data/sequelize/repositories/UserRepository')
 
 /**
  * Regras de negócio
