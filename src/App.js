@@ -7,7 +7,7 @@ const { SocketIo } = require('./shared/lib/socket-io-server')
 const { GlobalErrorHandler } = require('./shared/utils/global-error-handler')
 const { httpLogs } = require('./shared/lib/http-logs')
 
-const { Database } = require('./database/sequelize')
+const { Database } = require('./sequelize')
 
 const routes = require('./routes')
 
