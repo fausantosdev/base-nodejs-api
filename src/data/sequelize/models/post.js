@@ -16,7 +16,7 @@ class Post extends Model {
   }
 
   static associate(models) {
-    this.hasMany(models.Member, { as: 'members' })
+    this.belongsTo(models.User, { foreignKey: 'user_id', as: 'user' })
   }
 }
 
