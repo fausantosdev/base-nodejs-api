@@ -2,7 +2,7 @@ const Yup = require('yup')
 
 const { convertErrorCode } = require('../../shared/utils/functions')
 
-const { AuthService } = require('../services/AuthService')
+const { AuthService } = require('./AuthService')
 
 //const RecoverPasswordService = require('../services/auth/RecoverPasswordService')
 
