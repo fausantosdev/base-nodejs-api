@@ -8,8 +8,9 @@ const { User } = require('./models/User')
 const { Chat } = require('./models/Chat')
 const { Member } = require('./models/Member')
 const { Message } = require('./models/Message')
+const { Post } = require('./models/post')
 
-const models = [ User, Chat, Member, Message ]
+const models = [ User, Chat, Member, Message, Post ]
 
 class Database {
   #connection
