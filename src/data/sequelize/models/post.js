@@ -21,7 +21,6 @@ class Post extends Model {
   }
 
   static associate(models) {
-    // Category.hasMany(Category, { as: 'subcategories', foreignKey: 'parentCategoryId' });
     this.hasMany(models.Post, { foreignKey: 'reference_post', as: 'comments' })
     this.belongsTo(models.Post, { foreignKey: 'reference_post', as: 'post_id' })
   }
