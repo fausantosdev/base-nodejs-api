@@ -17,7 +17,7 @@ class Chat extends Model {
   }
 
   static associate(models) {
-    this.hasMany(models.Member, { as: 'members' })
+    this.hasMany(models.Member, { foreignKey: 'chat_id', as: 'members' })
   }
 }
 
