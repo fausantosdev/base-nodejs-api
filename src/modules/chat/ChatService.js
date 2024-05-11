@@ -1,8 +1,8 @@
-const CustomError = require('../../shared/utils/CustomError')
+const CustomError = require('../../shared/utils/app-error')
 
-const { ChatRepository } = require('../repositories/ChatRepository')
-const { MemberRepository } = require('../repositories/MemberRepository')
-const { UserRepository } = require('../repositories/UserRepository')
+const { ChatRepository } = require('../../data/sequelize/repositories/chat-repository')
+const { MemberRepository } = require('../../data/sequelize/repositories/member-repository')
+const { UserRepository } = require('../../data/sequelize/repositories/user-repository')
 
 class ChatService {
     #chatRepository

@@ -2,7 +2,7 @@ const Yup = require('yup')
 
 const { convertErrorCode } = require('../../shared/utils/functions')
 
-const { ChatService } = require('../services/ChatService')
+const { ChatService } = require('./ChatService')
 
 class ChatController {
     #chatService

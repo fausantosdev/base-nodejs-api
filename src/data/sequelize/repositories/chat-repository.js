@@ -1,6 +1,6 @@
-const { Chat } = require('../models/Chat')
-const { Member } = require('../models/Member')
-const { User }= require('../models/User')
+const { Chat } = require('../models/chat')
+const { Member } = require('../models/member')
+const { User }= require('../models/user')
 
 class ChatRepository {
   #chat
