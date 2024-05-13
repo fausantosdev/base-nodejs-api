@@ -8,10 +8,11 @@ class PostRepository {
     this.#post = Post
   }
 
-  create = async ({ user_id, content }) => {  
+  create = async ({ user_id, content, reference_post }) => {  
     const post = await this.#post.create({
       user_id,
-      content
+      content,
+      reference_post
     })
 
     return post
@@ -21,7 +22,7 @@ class PostRepository {
     const post = where ? 
       await this.#post.findAll({ 
         where,
-        attributes: [ 'id', 'content', 'created_at', 'updated_at'  ],
+        attributes: [ 'id', 'reference_post', 'content', 'created_at', 'updated_at'  ],
         include: [
           { 
             model: User, 
@@ -41,7 +42,10 @@ class PostRepository {
             ]
           }
         ],
-        order: [ ['created_at', 'DESC'] ]
+        order: [ 
+          ['created_at', 'DESC'],
+          ['comments', 'created_at', 'ASC']
+        ]
       }) :
       await this.#post.findAll({ 
         order: [ ['created_at', 'DESC'] ] 
