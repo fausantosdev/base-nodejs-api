@@ -1,4 +1,5 @@
 const { Post } = require('../models/post')
+const { User } = require('../models/user')
 
 class PostRepository {
   #post
@@ -18,8 +19,33 @@ class PostRepository {
 
   read = async (where = null) => {
     const post = where ? 
-      await this.#post.findAll({ where, order: [ ['created_at', 'DESC'] ] }) :
-      await this.#post.findAll({ order: [ ['created_at', 'DESC'] ] })
+      await this.#post.findAll({ 
+        where,
+        attributes: [ 'id', 'content', 'created_at', 'updated_at'  ],
+        include: [
+          { 
+            model: User, 
+            as: 'author',
+            attributes: [ 'id', 'name' ]
+          },
+          { 
+            model: Post,
+            as: 'comments',
+            attributes: [ 'id', 'content', 'created_at', 'updated_at' ],
+            include: [
+              { 
+                model: User, 
+                as: 'author',
+                attributes: [ 'id', 'name' ]
+              },
+            ]
+          }
+        ],
+        order: [ ['created_at', 'DESC'] ]
+      }) :
+      await this.#post.findAll({ 
+        order: [ ['created_at', 'DESC'] ] 
+      })
 
     if (!post) return false
 
