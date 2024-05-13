@@ -17,12 +17,9 @@ class Post extends Model {
   }
 
   static associate(models) {
-    this.belongsTo(models.User, { foreignKey: 'user_id', as: 'user' })
-  }
-
-  static associate(models) {
+    this.belongsTo(models.User, { foreignKey: 'user_id', as: 'author' })
     this.hasMany(models.Post, { foreignKey: 'reference_post', as: 'comments' })
-    this.belongsTo(models.Post, { foreignKey: 'reference_post', as: 'post_id' })
+    this.belongsTo(models.Post, { foreignKey: 'reference_post', as: 'post' })
   }
 }
 
