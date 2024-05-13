@@ -8,10 +8,19 @@ class PostService {
         this.#postRepository = new PostRepository()
     }
 
-    create = async ({ user_id, content }) => {
+    create = async ({ user_id, content, reference_post = null }) => {
+
+        if (reference_post !== null) {
+            const postExists = await this.#postRepository.readOne({ id: reference_post })
+
+            if ( !postExists || postExists.reference_post !== null ) throw new AppError('Post não encontrado')
+        }
+
+        console.log(reference_post)
         const result = await this.#postRepository.create({
             user_id,
-            content
+            content,
+            reference_post
         })
 
         return result
