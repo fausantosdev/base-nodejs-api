@@ -1,5 +1,5 @@
 require('dotenv').config()
 
-const { App } = require('./App')
+const { App } = require('./app')
 
 App.start()
