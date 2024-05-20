@@ -1,6 +1,6 @@
 const { Router } = require('express')
 
-const { balance } = require('../middlewares/balance')
+const { balance } = require('../app/http/middlewares/balance')
 
 const authRoutes = require('./auth')
 const userRoutes = require('./user')

@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken')
 const { promisify } = require('util')
 
-const authConfig  = require('../config/auth')
+const authConfig  = require('../../../config/auth')
 
 const verifyToken = async (req, res, next) => {
   const authHeader = req.headers.authorization

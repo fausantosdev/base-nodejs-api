@@ -1,13 +1,13 @@
 const { sign, verify } = require('jsonwebtoken')
 const crypto = require('crypto')
 
-const authConfig = require('../../config/auth')
+const authConfig = require('../../../config/auth')
 
-const { AppError } = require('../../shared/utils/app-error')
+const { AppError } = require('../../../shared/utils/app-error')
 
-const { UserRepository } = require('../../data/sequelize/repositories/user-repository')
+const { UserRepository } = require('../../../data/sequelize/repositories/user-repository')
 
-const mailer = require('../../shared/lib/mailer')
+const mailer = require('../../../shared/lib/mailer')
 
 class AuthService {
     #userRepository

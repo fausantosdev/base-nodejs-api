@@ -1,8 +1,8 @@
 const Yup = require('yup')
 
-const { convertErrorCode } = require('../../shared/utils/functions')
+const { convertErrorCode } = require('../../../../shared/utils/functions')
 
-const { AuthService } = require('./AuthService')
+const { AuthService } = require('../../../services/auth/auth-service')
 
 //const RecoverPasswordService = require('../services/auth/RecoverPasswordService')
 

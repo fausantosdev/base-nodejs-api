@@ -1,5 +1,5 @@
-const { AppError } = require('../../shared/utils/app-error')
-const { PostRepository } = require('../../data/sequelize/repositories/post-repository')
+const { AppError } = require('../../../shared/utils/app-error')
+const { PostRepository } = require('../../../data/sequelize/repositories/post-repository')
 
 class PostService {
     #postRepository
@@ -16,7 +16,6 @@ class PostService {
             if ( !postExists || postExists.reference_post !== null ) throw new AppError('Post não encontrado')
         }
 
-        console.log(reference_post)
         const result = await this.#postRepository.create({
             user_id,
             content,
