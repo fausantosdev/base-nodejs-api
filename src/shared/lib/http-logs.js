@@ -1,3 +1,5 @@
+const rfs = require('rotating-file-stream')
+const path = require('node:path')
 const morgan = require('morgan')
 
 function httpLogs(server) {
@@ -5,7 +7,7 @@ function httpLogs(server) {
   {
     let accessLogStream = rfs.createStream('request.log', {
       interval: '1d', // rotate daily
-      path: path.join(path.resolve(__dirname, '..'), 'log')
+      path: path.join(path.resolve(__dirname, '..', '..', '..'), 'log')
     })
 
     server.use(morgan('combined', { stream: accessLogStream }))
