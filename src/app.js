@@ -5,7 +5,7 @@ const path = require('path')
 const logger = require('./shared/lib/logger')
 const { SocketIo } = require('./shared/lib/socket-io-server')
 const { GlobalErrorHandler } = require('./shared/utils/global-error-handler')
-const { httpLogs } = require('./shared/lib/http-logs')
+const { httpLogs } = require('./app/http/middlewares/http-logs')
 
 const { Database } = require('./data/sequelize')
 
