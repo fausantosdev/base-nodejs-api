@@ -1,8 +1,8 @@
 const Yup = require('yup')
 
-const { convertErrorCode } = require('../../../../shared/utils/functions')
+const { convertErrorCode } = require('../../../shared/utils/functions')
 
-const { ChatService } = require('../../../services/chat/chat-service')
+const { ChatService } = require('../../services/chat/chat-service')
 
 class ChatController {
     #chatService

@@ -1,7 +1,7 @@
 const { Router } = require('express')
 
-const { PostController } = require('../app/http/controllers/post/post-controller')
-const { CommentController } = require('../app/http/controllers/post/comment-controller')
+const { PostController } = require('../app/http/controllers/post-controller')
+const { CommentController } = require('../app/http/controllers/comment-controller')
 
 const {verifyToken } = require('../app/http/middlewares/auth')
 

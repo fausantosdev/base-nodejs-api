@@ -1,14 +1,14 @@
 const Yup = require('yup')
 
-const { convertErrorCode } = require('../../../../shared/utils/functions')
+const { convertErrorCode } = require('../../../shared/utils/functions')
 
-const { UserService } = require('../../../services/user/user-service')
+const { PostService } = require('../../services/post/post-service')
 
-class UserController {
-    #userService
+class PostController {
+    #postService
 
     constructor () {
-        this.#userService = new UserService()
+        this.#postService = new PostService()
     }
 
     index = async (req, res) => {
@@ -18,8 +18,8 @@ class UserController {
 
         try {
             id ?
-                result = await this.#userService.readOne({ id }) :
-                result = await this.#userService.read() 
+                result = await this.#postService.readOne({ id }) :
+                result = await this.#postService.read({ reference_post: null }) 
 
             return res.status(200).json({
                 status: true,
@@ -36,17 +36,19 @@ class UserController {
     }
 
     store = async (req, res) => {   
+        const schema = Yup.object().shape({
+            content: Yup.string().min(10, 'Texto muito curto, precisa ter no mínimo 10 caracteres').required('O conteúdo é obrigatório')
+        })
+
         try {
-            const schema = Yup.object().shape({
-                name: Yup.string().required('Nome é obrigatório'),
-                username: Yup.string().required('Username é obrigatório'),
-                email: Yup.string().email().required('E-mail é obrigatório'),
-                password: Yup.string().min(8, 'Sua senha precisa ter no mínimo oito caracteres').max(100).required('Senha é obrigatória')
-            })
-    
             await schema.validate(req.body, { abortEarly: false })
 
-            const result = await this.#userService.create(req.body)
+            const { content } = req.body
+
+            const result = await this.#postService.create({
+                user_id: req.user.id,
+                content
+            })
 
             return res.status(201).json({
                 status: true,
@@ -69,25 +71,29 @@ class UserController {
     }
 
     update = async (req, res) =>{
+        const schema = Yup.object().shape({
+            content: Yup.string().min(10, 'Texto muito curto, precisa ter no mínimo 10 caracteres').required('O conteúdo é obrigatório')
+        })
+
         const { id } = req.params
 
         try {
-            if (req.body.password) {
-                const schema = Yup.object().shape({
-                    password: Yup.string()
-                    .min(8, 'Sua senha precisa ter no mínimo oito caracteres')
-                    .max(100, 'Oops! Você exagerou um pouco, tente refazer sua senha com no máximo cem caracteres')
-                })
-        
-                await schema.validate(req.body, { abortEarly: false })
-            }
+            await schema.validate(req.body, { abortEarly: false })
 
-            const result = await this.#userService.update(req.body, { id })
+            const { content } = req.body
+            
+            const result = await this.#postService.update(
+                { content }, 
+                { 
+                    id,
+                    user_id: req.user.id
+                }
+            )
 
             return res.status(200).json({
                 status: true,
                 data: result,
-                message: 'Usuário atualizado com sucesso'
+                message: 'Post atualizado com sucesso'
             })
 
         } catch (error) {
@@ -108,7 +114,7 @@ class UserController {
         const id = req.params.id
 
         try {
-            const result = await this.#userService.delete({ id })
+            const result = await this.#postService.delete({ id })
             
             return res.status(200).json({
                 status: true,
@@ -126,4 +132,4 @@ class UserController {
     }
 }
 
-module.exports = { UserController }
+module.exports = { PostController }

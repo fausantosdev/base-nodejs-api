@@ -1,6 +1,6 @@
 const { Router } = require('express')
 
-const { UserController } = require('../app/http/controllers/user/user-controller')
+const { UserController } = require('../app/http/controllers/user-controller')
 
 const { checkUserOrIsAdmin } = require('../app/http/middlewares/auth')
 
