@@ -10,162 +10,156 @@ const { UserRepository } = require('../../../data/sequelize/repositories/user-re
 const mailer = require('../../../shared/lib/mailer')
 
 class AuthService {
-    #userRepository
+  #userRepository
 
-    constructor () {
-        this.#userRepository = new UserRepository()
+  constructor () {
+    this.#userRepository = new UserRepository()
+  }
+
+  signIn = async ({ email, password }) => {
+    const user = await this.#userRepository.readOne({ email })
+
+    if(!user) throw new AppError('Email não cadastrado no sistema')
+
+    if(!(await user.checkPassword(password))) throw new AppError('Senha incorreta')
+
+    const { id, username, type } = user
+
+    const token = this.#generateToken({ user: { id, username, email, type } })
+
+    return {
+      user: {
+        id,
+        username
+      },
+      token
     }
+  }
 
-    signIn = async ({ email, password }) => {                    
-        const user = await this.#userRepository.readOne({ email })
+  signUp = async ({ name, username, email, password }) => {
+    const usernameExixts = await this.#userRepository.readOne({ username })
 
-        if(!user) throw new AppError('Email não cadastrado no sistema')
+    if (usernameExixts) throw new AppError('Username já está sendo utilizado')
 
-        if(!(await user.checkPassword(password))) throw new AppError('Senha incorreta')
+    const emailExixts = await this.#userRepository.readOne({ email })
 
-        const { id, username, type } = user
+    if (emailExixts) throw new AppError('E-mail já está sendo utilizado')
 
-        const token = this.#generateToken({ user: { id, username, email, type } })
+    const result = await this.#userRepository.create({
+      name,
+      username,
+      email,
+      password
+    })
 
-        return {
-            user: {
-                id,
-                username
-            },
-            token
-        }
+    const token = this.#generateToken({
+      user: {
+        id: result.id,
+        username: result.username,
+        email: result.email,
+        type: 'user'
+      }
+    })
+
+    return {
+      user: {
+        id: result.id,
+        username: result.username
+      },
+      token
     }
+  }
 
-    signUp = async ({ name, username, email, password }) => {
-        const usernameExixts = await this.#userRepository.readOne({ username })
+  refreshToken = async (token) => {
+    const decoded = this.#decodeToken(token)
 
-        if (usernameExixts) throw new AppError('Username já está sendo utilizado')
+    const { user } = decoded
 
-        const emailExixts = await this.#userRepository.readOne({ email })
+    const userExists = await this.#userRepository.readOne({ id: user.id })
 
-        if (emailExixts) throw new AppError('E-mail já está sendo utilizado')
+    if (!userExists) throw new AppError('Token inválido [rt]')
 
-        const result = await this.#userRepository.create({
-            name,
-            username,
-            email,
-            password
-        })
+    const { id, username, email, type } = userExists
 
-        const token = this.#generateToken({ 
-            user: { 
-                id: result.id, 
-                username: result.username,
-                email: result.email,
-                type: 'user'
-            } 
-        })
+    const newToken = this.#generateToken({
+      user: {
+        id,
+        username,
+        email,
+        type
+      }
+    })
 
-        return {
-            user: {
-                id: result.id, 
-                username: result.username
-            },
-            token
-        }
-/*
-        const { id, username, type } = user
-
-        const token = this.generateToken({ user: { id, username, email, type } })
-*/
-        return result
+    return {
+      user: {
+        id,
+        username
+      },
+      newToken
     }
+  }
 
-    refreshToken = async (token) => {
-        const decoded = this.#decodeToken(token)
+  forgotPassword = async (email) => {
+    const user = await this.#userRepository.readOne({ email })
 
-        const { user } = decoded
+    if(!user) throw new AppError('E-mail não cadastrado no sistema')
 
-        const userExists = await this.#userRepository.readOne({ id: user.id })
+    const token = crypto.randomBytes(20).toString('hex')// Gera o token
 
-        if (!userExists) throw new AppError('Token inválido [rt]')
+    const now = new Date()// Data de expiração do token
 
-        const { id, username, email, type } = userExists
+    now.setHours(now.getHours() + 1)// Expira em 1 hora
 
-        const newToken = this.#generateToken({ 
-            user: { 
-                id, 
-                username,
-                email,
-                type
-            } 
-        })
+    const updated = await this.#userRepository.update({ password_reset_token: token, password_reset_expires: now }, { id: user.id })
 
-        return {
-            user: { 
-                id, 
-                username
-            },
-            newToken
-        }
+    if(!updated) throw new AppError('Ocorreu um erro ao redefinir sua senha, por favor tente mais tarde. [1]')
+
+    const mailSended = await mailer.sendMail({
+      from: 'flavio-_santos@hotmail.com',
+      to: user.email,
+      subject: '[NodeJS Base API] - Recuperação de Senha',
+      text: 'Este é p token para recuperar sua senha',
+      template: 'mail',
+      context: {
+        token
+      }
+    })
+
+    return {
+      user
     }
+  }
 
-    forgotPassword = async (email) => {
-        const user = await this.#userRepository.readOne({ email })
+  resetPassword = async (token, email, newPassword) => {
+    const user = await this.#userRepository.readOne({ email })
 
-        if(!user) throw new AppError('E-mail não cadastrado no sistema')
-        
-        const token = crypto.randomBytes(20).toString('hex')// Gera o token
+    if (!user) throw new AppError('Email não cadastrado no sistema')
 
-        const now = new Date()// Data de expiração do token
+    // Verificar se o token for nulo?
+    if (token !== user.password_reset_token) throw new AppError('Token inválido')
 
-        now.setHours(now.getHours() + 1)// Expira em 1 hora
+    const now = new Date()
 
-        const updated = await this.#userRepository.update({ password_reset_token: token, password_reset_expires: now }, { id: user.id })
+    if (now > user.passwordResetExpires) throw new AppError('Token expirado, solicite um novo')
 
-        if(!updated) throw new AppError('Ocorreu um erro ao redefinir sua senha, por favor tente mais tarde. [1]')
+    const result = await this.#userRepository.update({
+      password: newPassword,
+      password_reset_token: null,
+      password_reset_expires: null
+    }, { id: user.id })
 
-        const mailSended = await mailer.sendMail({
-            from: 'flavio-_santos@hotmail.com',
-            to: user.email,
-            subject: '[NodeJS Base API] - Recuperação de Senha',
-            text: 'Este é p token para recuperar sua senha',
-            template: 'mail',
-            context: {
-                token
-            }
-        })
+    if (!result) throw new AppError('Ocorreu um erro ao atualizar sua senha, por favor, tente novamente')
 
-        return {
-            user
-        }
-    }
+    return true
+  }
 
-    resetPassword = async (token, email, newPassword) => {
-        const user = await this.#userRepository.readOne({ email })
+  #generateToken = (payload) => {
+    return sign(payload, authConfig.secret, { expiresIn: authConfig.expiresIn })
+  }
 
-        if (!user) throw new AppError('Email não cadastrado no sistema')
-        
-        // Verificar se o token for nulo?
-        if (token !== user.password_reset_token) throw new AppError('Token inválido')
-        
-        const now = new Date()
- 
-        if (now > user.passwordResetExpires) throw new AppError('Token expirado, solicite um novo')
-    
-        const result = await this.#userRepository.update({
-            password: newPassword,
-            password_reset_token: null,
-            password_reset_expires: null
-        }, { id: user.id })
-
-        if (!result) throw new AppError('Ocorreu um erro ao atualizar sua senha, por favor, tente novamente')
-
-        return true
-    }
-
-    #generateToken = (payload) => {
-        return sign(payload, authConfig.secret, { expiresIn: authConfig.expiresIn })
-    }
-
-    #decodeToken = (token) => {
-        return verify(token, authConfig.secret)
-    }
+  #decodeToken = (token) => {
+    return verify(token, authConfig.secret)
+  }
 }
 
 module.exports = { AuthService }
