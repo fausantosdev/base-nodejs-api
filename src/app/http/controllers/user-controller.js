@@ -5,125 +5,125 @@ const { convertErrorCode } = require('../../../shared/utils/functions')
 const { UserService } = require('../../services/user/user-service')
 
 class UserController {
-    #userService
+  #userService
 
-    constructor () {
-        this.#userService = new UserService()
+  constructor () {
+    this.#userService = new UserService()
+  }
+
+  index = async (req, res) => {
+    const { id } = req.params
+
+    let result = null
+
+    try {
+      id ?
+        result = await this.#userService.readOne({ id }) :
+        result = await this.#userService.read()
+
+      return res.status(200).json({
+        status: true,
+        data: result,
+        message: ''
+      })
+    } catch (error) {
+      return res.status(error.code || 500).json({
+        status: false,
+        data: null,
+        message: error.message
+      })
     }
+  }
 
-    index = async (req, res) => {
-        const { id } = req.params
+  store = async (req, res) => {
+    try {
+      const schema = Yup.object().shape({
+        name: Yup.string().required('Nome é obrigatório'),
+        username: Yup.string().required('Username é obrigatório'),
+        email: Yup.string().email().required('E-mail é obrigatório'),
+        password: Yup.string().min(8, 'Sua senha precisa ter no mínimo oito caracteres').max(100).required('Senha é obrigatória')
+      })
 
-        let result = null
+      await schema.validate(req.body, { abortEarly: false })
 
-        try {
-            id ?
-                result = await this.#userService.readOne({ id }) :
-                result = await this.#userService.read() 
+      const result = await this.#userService.create(req.body)
 
-            return res.status(200).json({
-                status: true,
-                data: result,
-                message: ''
-            })      
-        } catch (error) {
-            return res.status(error.code || 500).json({
-                status: false,
-                data: null,
-                message: error.message
-            })
-        }
+      return res.status(201).json({
+        status: true,
+        data: result,
+        message: 'Usuário criado com sucesso'
+      })
+
+    } catch (error) {
+      const err = {
+        code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
+        message: error instanceof Yup.ValidationError ? error.errors : error.message
+      }
+
+      return res.status(err.code).json({
+        status: false,
+        data: null,
+        message: err.message
+      })
     }
+  }
 
-    store = async (req, res) => {   
-        try {
-            const schema = Yup.object().shape({
-                name: Yup.string().required('Nome é obrigatório'),
-                username: Yup.string().required('Username é obrigatório'),
-                email: Yup.string().email().required('E-mail é obrigatório'),
-                password: Yup.string().min(8, 'Sua senha precisa ter no mínimo oito caracteres').max(100).required('Senha é obrigatória')
-            })
-    
-            await schema.validate(req.body, { abortEarly: false })
+  update = async (req, res) =>{
+    const { id } = req.params
 
-            const result = await this.#userService.create(req.body)
+    try {
+      if (req.body.password) {
+        const schema = Yup.object().shape({
+          password: Yup.string()
+            .min(8, 'Sua senha precisa ter no mínimo oito caracteres')
+            .max(100, 'Oops! Você exagerou um pouco, tente refazer sua senha com no máximo cem caracteres')
+        })
 
-            return res.status(201).json({
-                status: true,
-                data: result,
-                message: 'Usuário criado com sucesso'
-            })
+        await schema.validate(req.body, { abortEarly: false })
+      }
 
-        } catch (error) {
-            const err = {
-                code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
-                message: error instanceof Yup.ValidationError ? error.errors : error.message
-            }
+      const result = await this.#userService.update(req.body, { id })
 
-            return res.status(err.code).json({
-                status: false,
-                data: null,
-                message: err.message
-            })
-        }
+      return res.status(200).json({
+        status: true,
+        data: result,
+        message: 'Usuário atualizado com sucesso'
+      })
+
+    } catch (error) {
+      const err = {
+        code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
+        message: error instanceof Yup.ValidationError ? error.errors : error.message
+      }
+
+      return res.status(err.code).json({
+        status: false,
+        data: null,
+        message: err.message
+      })
     }
+  }
 
-    update = async (req, res) =>{
-        const { id } = req.params
+  remove = async (req, res) => {
+    const id = req.params.id
 
-        try {
-            if (req.body.password) {
-                const schema = Yup.object().shape({
-                    password: Yup.string()
-                    .min(8, 'Sua senha precisa ter no mínimo oito caracteres')
-                    .max(100, 'Oops! Você exagerou um pouco, tente refazer sua senha com no máximo cem caracteres')
-                })
-        
-                await schema.validate(req.body, { abortEarly: false })
-            }
+    try {
+      const result = await this.#userService.delete({ id })
 
-            const result = await this.#userService.update(req.body, { id })
+      return res.status(200).json({
+        status: true,
+        data: null,
+        message: ''
+      })
 
-            return res.status(200).json({
-                status: true,
-                data: result,
-                message: 'Usuário atualizado com sucesso'
-            })
-
-        } catch (error) {
-            const err = {
-                code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
-                message: error instanceof Yup.ValidationError ? error.errors : error.message
-            }
-
-            return res.status(err.code).json({
-                status: false,
-                data: null,
-                message: err.message
-            })
-        }
+    } catch (error) {
+      return res.status(error.code || 500).json({
+        status: false,
+        data: null,
+        message: error.message
+      })
     }
-
-    remove = async (req, res) => {
-        const id = req.params.id
-
-        try {
-            const result = await this.#userService.delete({ id })
-            
-            return res.status(200).json({
-                status: true,
-                data: null,
-                message: ''
-            })
-
-        } catch (error) {
-            return res.status(error.code || 500).json({
-                status: false,
-                data: null,
-                message: error.message
-            })
-        } 
-    }
+  }
 }
 
 module.exports = { UserController }
