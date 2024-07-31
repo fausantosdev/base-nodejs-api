@@ -1,9 +1,9 @@
 const { Router } = require('express')
 
-const { PostController } = require('../app/http/controllers/post-controller')
-const { CommentController } = require('../app/http/controllers/comment-controller')
+const { PostController } = require('../controllers/post-controller')
+const { CommentController } = require('../controllers/comment-controller')
 
-const {verifyToken } = require('../app/http/middlewares/auth')
+const {verifyToken } = require('../middlewares/auth')
 
 const routes = new Router()
 

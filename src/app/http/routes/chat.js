@@ -1,8 +1,8 @@
 const { Router } = require('express')
 
-const { ChatController } = require('../app/http/controllers/chat-controller')
+const { ChatController } = require('../controllers/chat-controller')
 
-const { verifyToken } = require('../app/http/middlewares/auth')
+const { verifyToken } = require('../middlewares/auth')
 
 const routes = new Router()
 
