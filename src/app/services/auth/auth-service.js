@@ -1,5 +1,4 @@
-const crypto = require('crypto')
-
+const { randomBytes } = require('../../../shared/lib/hash')
 const { generateToken, decodeToken } = require('../../../shared/lib/jwt')
 
 const { AppError } = require('../../../shared/utils/app-error')
@@ -103,7 +102,7 @@ class AuthService {
 
     if(!user) throw new AppError('E-mail não cadastrado no sistema')
 
-    const token = crypto.randomBytes(20).toString('hex')// Gera o token
+    const token = randomBytes(20)// Gera o token
 
     const now = new Date()// Data de expiração do token
 
