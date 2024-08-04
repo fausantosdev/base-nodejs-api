@@ -1,7 +1,6 @@
-const { sign, verify } = require('jsonwebtoken')
 const crypto = require('crypto')
 
-const authConfig = require('../../../config/auth')
+const { generateToken, decodeToken } = require('../../../shared/lib/jwt')
 
 const { AppError } = require('../../../shared/utils/app-error')
 
@@ -25,7 +24,7 @@ class AuthService {
 
     const { id, username, type } = user
 
-    const token = this.#generateToken({ user: { id, username, email, type } })
+    const token = generateToken({ user: { id, username, email, type } })
 
     return {
       user: {
@@ -52,7 +51,7 @@ class AuthService {
       password
     })
 
-    const token = this.#generateToken({
+    const token = generateToken({
       user: {
         id: result.id,
         username: result.username,
@@ -71,7 +70,7 @@ class AuthService {
   }
 
   refreshToken = async (token) => {
-    const decoded = this.#decodeToken(token)
+    const decoded = decodeToken(token)
 
     const { user } = decoded
 
@@ -81,7 +80,7 @@ class AuthService {
 
     const { id, username, email, type } = userExists
 
-    const newToken = this.#generateToken({
+    const newToken = generateToken({
       user: {
         id,
         username,
@@ -151,14 +150,6 @@ class AuthService {
     if (!result) throw new AppError('Ocorreu um erro ao atualizar sua senha, por favor, tente novamente')
 
     return true
-  }
-
-  #generateToken = (payload) => {
-    return sign(payload, authConfig.secret, { expiresIn: authConfig.expiresIn })
-  }
-
-  #decodeToken = (token) => {
-    return verify(token, authConfig.secret)
   }
 }
 
