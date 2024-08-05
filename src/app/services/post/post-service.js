@@ -1,5 +1,5 @@
 const { AppError } = require('../../../shared/utils/app-error')
-const { PostRepository } = require('../../../data/sequelize/repositories/post-repository')
+const { PostRepository } = require('../../data/repositories/post-repository')
 
 class PostService {
     #postRepository
@@ -46,15 +46,15 @@ class PostService {
 
         const result = await this.#postRepository.update(data, where)
 
-        if (!result) throw new AppError('Post não encontrado') 
+        if (!result) throw new AppError('Post não encontrado')
 
         return result
     }
 
     delete = async (where) => {
         const result = await this.#postRepository.delete(where)
-        
-        if (!result) throw new AppError('Post não encontrado') 
+
+        if (!result) throw new AppError('Post não encontrado')
 
         return true
     }

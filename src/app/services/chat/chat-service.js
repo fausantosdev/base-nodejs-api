@@ -1,14 +1,14 @@
 const CustomError = require('../../../shared/utils/app-error')
 
-const { ChatRepository } = require('../../../data/sequelize/repositories/chat-repository')
-const { MemberRepository } = require('../../../data/sequelize/repositories/member-repository')
-const { UserRepository } = require('../../../data/sequelize/repositories/user-repository')
+const { ChatRepository } = require('../../data/repositories/chat-repository')
+const { MemberRepository } = require('../../data/repositories/member-repository')
+const { UserRepository } = require('../../data/repositories/user-repository')
 
 class ChatService {
     #chatRepository
     #memberRepository
     #userRepository
- 
+
     constructor () {
         this.#chatRepository = new ChatRepository()
         this.#memberRepository = new MemberRepository()
@@ -29,7 +29,7 @@ class ChatService {
 
     read = async (where) => {
         const result = await this.#chatRepository.read(where)
-        
+
         if ( !result ) throw new CustomError('Chat não encontrado')
 
         return result
@@ -48,14 +48,14 @@ class ChatService {
 
         const result = await this.#chatRepository.update(data, where)
 
-        if (!result) throw new CustomError('Chat não encontrado') 
+        if (!result) throw new CustomError('Chat não encontrado')
 
         return result
     }
 
     delete = async (where) => {
         const result = await this.#chatRepository.delete(where)
-        
+
         if (!result) throw new CustomError('Chat não encontrado')
 
         return true
@@ -65,7 +65,7 @@ class ChatService {
         const userExists = await this.#userRepository.readOne({ id: user_id })
 
         if (!userExists) throw new CustomError('Usuário não encontrado')
-        
+
         const result = await this.#chatRepository.readOne({ id: chat_id })
 
         if (!result) throw new CustomError('Chat não encontrado')

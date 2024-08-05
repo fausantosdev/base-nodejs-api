@@ -1,6 +1,6 @@
-const { Chat } = require('../models/chat')
-const { Member } = require('../models/member')
-const { User }= require('../models/user')
+const { Chat } = require('../../../data/sequelize/models/chat')
+const { Member } = require('../../../data/sequelize/models/member')
+const { User }= require('../../../data/sequelize/models/user')
 
 class ChatRepository {
   #chat
@@ -20,18 +20,18 @@ class ChatRepository {
   }
 
   read = async (where = {}) => {
-    const chat = where ? 
-      await this.#chat.findAll({ 
+    const chat = where ?
+      await this.#chat.findAll({
         where,
         include: [
-          { 
+          {
             model: Member,
             as: 'members',
             attributes: {
               exclude: [ 'chat_id', 'UserId', 'ChatId', 'createdAt', 'updatedAt' ]
             },
-            include: [ 
-              { 
+            include: [
+              {
                 model: User,
                 as: 'user',
                 attributes: [ 'name' ]
@@ -48,26 +48,26 @@ class ChatRepository {
   }
 
   readOne = async (where) => {
-    const chat = await this.#chat.findOne({ 
+    const chat = await this.#chat.findOne({
       where,
       include: [
-        { 
+        {
           model: Member,
           as: 'members',
           attributes: {
             exclude: [ 'chat_id', 'UserId', 'ChatId', 'createdAt', 'updatedAt' ]
           },
-          include: [ 
-            { 
+          include: [
+            {
               model: User,
               as: 'user',
               attributes: [ 'name' ]
             }
           ]
         }
-      ] 
+      ]
     })
-    
+
     if (!chat) return false
 
     return chat

@@ -1,5 +1,5 @@
-const { Post } = require('../models/post')
-const { User } = require('../models/user')
+const { Post } = require('../../../data/sequelize/models/post')
+const { User } = require('../../../data/sequelize/models/user')
 
 class PostRepository {
   #post
@@ -8,7 +8,7 @@ class PostRepository {
     this.#post = Post
   }
 
-  create = async ({ user_id, content, reference_post }) => {  
+  create = async ({ user_id, content, reference_post }) => {
     const post = await this.#post.create({
       user_id,
       content,
@@ -19,36 +19,36 @@ class PostRepository {
   }
 
   read = async (where = null) => {
-    const post = where ? 
-      await this.#post.findAll({ 
+    const post = where ?
+      await this.#post.findAll({
         where,
         attributes: [ 'id', 'reference_post', 'content', 'created_at', 'updated_at'  ],
         include: [
-          { 
-            model: User, 
+          {
+            model: User,
             as: 'author',
             attributes: [ 'id', 'name' ]
           },
-          { 
+          {
             model: Post,
             as: 'comments',
             attributes: [ 'id', 'content', 'created_at', 'updated_at' ],
             include: [
-              { 
-                model: User, 
+              {
+                model: User,
                 as: 'author',
                 attributes: [ 'id', 'name' ]
               },
             ]
           }
         ],
-        order: [ 
+        order: [
           ['created_at', 'DESC'],
           ['comments', 'created_at', 'ASC']
         ]
       }) :
-      await this.#post.findAll({ 
-        order: [ ['created_at', 'DESC'] ] 
+      await this.#post.findAll({
+        order: [ ['created_at', 'DESC'] ]
       })
 
     if (!post) return false

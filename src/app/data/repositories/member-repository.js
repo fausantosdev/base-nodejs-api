@@ -1,4 +1,4 @@
-const { Member }= require('../models/member')
+const { Member }= require('../../../data/sequelize/models/member')
 
 class MemberRepository {
     #member
@@ -7,7 +7,7 @@ class MemberRepository {
         this.#member = Member
     }
 
-    create = async ({ user_id, chat_id }) => {  
+    create = async ({ user_id, chat_id }) => {
         const member = await this.#member.create({
             user_id,
             chat_id
@@ -17,7 +17,7 @@ class MemberRepository {
     }
 
     read = async (where = {}) => {
-        const member = where ? 
+        const member = where ?
             await this.#member.findAll({ where }) :
             await this.#member.findAll()
 

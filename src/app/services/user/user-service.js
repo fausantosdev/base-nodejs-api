@@ -1,5 +1,5 @@
 const { AppError } = require('../../../shared/utils/app-error')
-const { UserRepository } = require('../../../data/sequelize/repositories/user-repository')
+const { UserRepository } = require('../../data/repositories/user-repository')
 
 /**
  * Regras de negócio
@@ -56,15 +56,15 @@ class UserService {
 
         const result = await this.#userRepository.update(data, where)// -> { name: Maria }, { id: 332 }
 
-        if (!result) throw new AppError('Usuário não encontrado') 
+        if (!result) throw new AppError('Usuário não encontrado')
 
         return result
     }
 
     delete = async (where) => {
         const result = await this.#userRepository.delete(where)// -> { name: Maria } or { id: 21 }
-        
-        if (!result) throw new AppError('Usuário não encontrado') 
+
+        if (!result) throw new AppError('Usuário não encontrado')
 
         return true
     }

@@ -1,4 +1,4 @@
-const { User } = require('../models/user')
+const { User } = require('../../../data/sequelize/models/user')
 
 /**
  * Acesso ao banco de dados
@@ -11,7 +11,7 @@ class UserRepository {
         this.#user = User
     }
 
-    create = async ({ name, username, email, password }) => {  
+    create = async ({ name, username, email, password }) => {
         const user = await this.#user.create({
             name,
             username,
@@ -23,7 +23,7 @@ class UserRepository {
     }
 
     read = async (where = {}) => {
-        const user = where ? 
+        const user = where ?
             await this.#user.findAll({ where }) :
             await this.#user.findAll()
 

@@ -3,7 +3,7 @@ const { generateToken, decodeToken } = require('../../../shared/lib/jwt')
 
 const { AppError } = require('../../../shared/utils/app-error')
 
-const { UserRepository } = require('../../../data/sequelize/repositories/user-repository')
+const { UserRepository } = require('../../data/repositories/user-repository')
 
 const mailer = require('../../../shared/lib/mailer')
 
