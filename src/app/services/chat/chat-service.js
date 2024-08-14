@@ -1,4 +1,4 @@
-const CustomError = require('../../../shared/utils/app-error')
+const { AppError } = require('../../../shared/utils/app-error')
 
 const { ChatRepository } = require('../../data/repositories/chat-repository')
 const { MemberRepository } = require('../../data/repositories/member-repository')
@@ -30,7 +30,7 @@ class ChatService {
     read = async (where) => {
         const result = await this.#chatRepository.read(where)
 
-        if ( !result ) throw new CustomError('Chat não encontrado')
+        if ( !result ) throw new AppError('Chat não encontrado')
 
         return result
     }
@@ -38,17 +38,17 @@ class ChatService {
     readOne = async (where) => {
         const result = await this.#chatRepository.readOne(where)
 
-        if ( !result ) throw new CustomError('Chat não encontrado')
+        if ( !result ) throw new AppError('Chat não encontrado')
 
         return result
     }
 
     update = async (data, where) => {
-        if ( Object.keys(data).length === 0 ) throw new CustomError('Nenhum dado enviado', 400)
+        if ( Object.keys(data).length === 0 ) throw new AppError('Nenhum dado enviado', 400)
 
         const result = await this.#chatRepository.update(data, where)
 
-        if (!result) throw new CustomError('Chat não encontrado')
+        if (!result) throw new AppError('Chat não encontrado')
 
         return result
     }
@@ -56,7 +56,7 @@ class ChatService {
     delete = async (where) => {
         const result = await this.#chatRepository.delete(where)
 
-        if (!result) throw new CustomError('Chat não encontrado')
+        if (!result) throw new AppError('Chat não encontrado')
 
         return true
     }
@@ -64,11 +64,11 @@ class ChatService {
     addMember = async ({ user_id, chat_id }) => {
         const userExists = await this.#userRepository.readOne({ id: user_id })
 
-        if (!userExists) throw new CustomError('Usuário não encontrado')
+        if (!userExists) throw new AppError('Usuário não encontrado')
 
         const result = await this.#chatRepository.readOne({ id: chat_id })
 
-        if (!result) throw new CustomError('Chat não encontrado')
+        if (!result) throw new AppError('Chat não encontrado')
 
         //const addedMember = await this.#memberRepository.c({ user_id, chat_id })
 
