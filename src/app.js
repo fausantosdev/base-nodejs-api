@@ -3,7 +3,7 @@ const cors = require('cors')
 const path = require('path')
 
 const logger = require('./shared/lib/logger')
-const { SocketIo } = require('./shared/lib/socket-io-server')
+const { IO } = require('./shared/lib/socket-io-server')
 const { GlobalErrorHandler } = require('./shared/utils/global-error-handler')
 const { httpLogs } = require('./app/http/middlewares/http-logs')
 
@@ -14,12 +14,10 @@ const routes = require('../src/app/http/routes')
 class App {
   #port
   #server
-  #ioServer
 
   constructor() {
     this.#port = process.env.PORT || 5000
     this.#server = express()
-    this.#ioServer = new SocketIo(this.#server)
 
     this.#middlewares()
     this.#routes()
@@ -44,15 +42,11 @@ class App {
 
   start = async () => {
     if ( await Database.init() ) {
-      if (this.#ioServer) {
-        this.#ioServer.start().listen(this.#port, () => {
+      IO
+        .start(this.#server)
+        .listen(this.#port, () => {
           logger.info(`~ server running on port ${this.#port}`)
         })
-      } else {
-        this.#server.listen(this.#port, () => {
-          logger.info(`~ server running on port ${this.#port}`)
-        })
-      }
     }
   }
 }

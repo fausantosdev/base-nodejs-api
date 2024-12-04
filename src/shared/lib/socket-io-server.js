@@ -4,29 +4,29 @@ const { Server } = require('socket.io')
 const logger = require('./logger')
 
 class SocketIo {
-  #io
-  #server
+  //#io
+  //#server
 
-  constructor (server) {
-    this.#server = server
-  }
+  //constructor (server) {
+  //  this.#server = server
+  //}
 
-  start() {
-    const httpServer = createServer(this.#server)
+  start(server) {
+    const httpServer = createServer(server)
 
-    this.#io = new Server(httpServer, {
+    const io = new Server(httpServer, {
       cors: {
         origin: '*'
       }
     })
 
-    this.#io.on('connection', (socket) => {
+    io.on('connection', (socket) => {
       logger.info(`socket id: ${socket.id}`)
-      this.#server.request.io = socket
+      server.request.io = socket
     })
 
-    return httpServer
+    return server
   }
 }
 
-module.exports = { SocketIo }
+module.exports = { IO: new SocketIo() }
