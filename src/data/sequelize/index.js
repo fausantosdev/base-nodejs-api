@@ -21,14 +21,7 @@ class Database {
   }
 
   async init() {
-    try {
-      await this.#connection.authenticate()
-      logger.info(`~ database connection has been established successfully`)
-      return true
-    } catch (error) {
-      logger.error(`x database connection error: ${error}`)
-      return false
-    }
+    return this.#connection.authenticate()
   }
 
   close() {

@@ -10,6 +10,7 @@ const { httpLogs } = require('./app/http/middlewares/http-logs')
 const { Database } = require('./data/sequelize')
 
 const routes = require('../src/app/http/routes')
+const { error } = require('console')
 
 class App {
   #port
@@ -41,13 +42,20 @@ class App {
   }
 
   start = async () => {
-    if ( await Database.init() ) {
-      IO
-        .start(this.#server)
-        .listen(this.#port, () => {
-          logger.info(`~ server running on port ${this.#port}`)
-        })
-    }
+    Database
+      .init()
+      .then(() => {
+        logger.info(`~ database connection has been established successfully`)
+
+        IO
+          .start(this.#server)
+          .listen(this.#port, () => {
+            logger.info(`~ server running on port ${this.#port}`)
+          })
+      })
+      .catch((error) => {
+        logger.error(`x database connection error: ${error}`)
+      })
   }
 }
 
