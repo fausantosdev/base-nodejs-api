@@ -13,11 +13,9 @@ const routes = require('../src/app/http/routes')
 const { error } = require('console')
 
 class App {
-  #port
   #server
 
   constructor() {
-    this.#port = process.env.PORT || 5000
     this.#server = express()
 
     this.#middlewares()
@@ -41,7 +39,7 @@ class App {
     this.#server.use('/',routes)
   }
 
-  start = async () => {
+  start = async (port) => {
     Database
       .init()
       .then(() => {
@@ -49,8 +47,8 @@ class App {
 
         IO
           .start(this.#server)
-          .listen(this.#port, () => {
-            logger.info(`~ server running on port ${this.#port}`)
+          .listen(port, () => {
+            logger.info(`~ server running on port ${port}`)
           })
       })
       .catch((error) => {
