@@ -7,8 +7,6 @@ const { IO } = require('./shared/lib/socket-io-server')
 const { GlobalErrorHandler } = require('./shared/utils/global-error-handler')
 const { httpLogs } = require('./app/http/middlewares/http-logs')
 
-const { Database } = require('./data/sequelize')
-
 const routes = require('../src/app/http/routes')
 const { error } = require('console')
 
@@ -40,19 +38,10 @@ class App {
   }
 
   start = async (port) => {
-    Database
-      .init()
-      .then(() => {
-        logger.info(`~ database connection has been established successfully`)
-
-        IO
-          .start(this.#server)
-          .listen(port, () => {
-            logger.info(`~ server running on port ${port}`)
-          })
-      })
-      .catch((error) => {
-        logger.error(`x database connection error: ${error}`)
+    IO
+      .start(this.#server)
+      .listen(port, () => {
+        logger.info(`~ server running on port ${port}`)
       })
   }
 }
