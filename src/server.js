@@ -7,10 +7,10 @@ const { IO } = require('./shared/lib/socket-io-server')
 const { GlobalErrorHandler } = require('./shared/utils/global-error-handler')
 const { httpLogs } = require('./app/http/middlewares/http-logs')
 
-const routes = require('../src/app/http/routes')
+const routes = require('./app/http/routes')
 const { error } = require('console')
 
-class App {
+class Server {
   #server
 
   constructor() {
@@ -46,4 +46,4 @@ class App {
   }
 }
 
-module.exports = { App: new App() }
+module.exports = { Server: new Server() }

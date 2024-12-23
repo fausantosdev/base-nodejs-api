@@ -8,8 +8,8 @@ Database
   .then(() => {
     logger.info(`~ database connection has been established successfully`)
 
-    require('./app')
-      .App
+    require('./server')
+      .Server
       .start(process.env.PORT || 3337)
   })
   .catch((error) => {
