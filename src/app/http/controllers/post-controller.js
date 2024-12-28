@@ -7,8 +7,8 @@ const { PostService } = require('../../services/post/post-service')
 class PostController {
     #postService
 
-    constructor () {
-        this.#postService = new PostService()
+    constructor (postService) {
+        this.#postService = postService
     }
 
     index = async (req, res) => {

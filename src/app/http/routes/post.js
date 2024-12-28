@@ -1,12 +1,16 @@
 const { Router } = require('express')
 
-const { PostController } = require('../controllers/post-controller')
-
 const {verifyToken } = require('../middlewares/auth')
 
-const routes = new Router()
+const { PostRepository } = require('../../data/repositories/post-repository')
+const { PostService } = require('../../services/post/post-service')
+const { PostController } = require('../controllers/post-controller')
 
-const postController = new PostController()
+const postRepository = new PostRepository()
+const postService = new PostService(postRepository)
+const postController = new PostController(postService)
+
+const routes = new Router()
 
 routes.post('/:reference_post?', verifyToken, postController.store)
 routes.get('/:id?', verifyToken, postController.index)

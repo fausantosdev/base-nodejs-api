@@ -4,8 +4,8 @@ const { PostRepository } = require('../../data/repositories/post-repository')
 class PostService {
     #postRepository
 
-    constructor () {
-        this.#postRepository = new PostRepository()
+    constructor (postRepository) {
+        this.#postRepository = postRepository
     }
 
     create = async ({ user_id, content, reference_post = null }) => {
