@@ -8,8 +8,8 @@ const { UserRepository } = require('../../data/repositories/user-repository')
 class UserService {
     #userRepository
 
-    constructor () {
-        this.#userRepository = new UserRepository()
+    constructor (userRepository) {
+        this.#userRepository = userRepository
     }
 
     create = async ({ name, username, email, password }) => {

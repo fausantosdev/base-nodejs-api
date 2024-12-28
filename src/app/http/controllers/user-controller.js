@@ -7,8 +7,8 @@ const { UserService } = require('../../services/user/user-service')
 class UserController {
   #userService
 
-  constructor () {
-    this.#userService = new UserService()
+  constructor (userService) {
+    this.#userService = userService
   }
 
   index = async (req, res) => {
