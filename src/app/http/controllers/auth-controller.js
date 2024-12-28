@@ -2,15 +2,11 @@ const Yup = require('yup')
 
 const { convertErrorCode } = require('../../../shared/utils/functions')
 
-const { AuthService } = require('../../services/auth/auth-service')
-
-//const RecoverPasswordService = require('../services/auth/RecoverPasswordService')
-
 class AuthController {
     #authService
 
-    constructor () {
-        this.#authService = new AuthService()
+    constructor (authService) {
+        this.#authService = authService
     }
 
     signIn = async (req, res) => {
@@ -19,7 +15,7 @@ class AuthController {
                 email: Yup.string().email().required('E-mail é obrigatório'),
                 password: Yup.string().required('Senha é obrigatória')
             })
-            
+
             await schema.validate(req.body, { abortEarly: false })
 
             const result = await this.#authService.signIn(req.body)
@@ -40,10 +36,10 @@ class AuthController {
                 data: null,
                 message: err.message
             })
-        }     
+        }
     }
 
-    signUp = async (req, res) => {   
+    signUp = async (req, res) => {
         try {
             const schema = Yup.object().shape({
                 name: Yup.string().required('Nome é obrigatório'),
@@ -51,7 +47,7 @@ class AuthController {
                 email: Yup.string().email().required('E-mail é obrigatório'),
                 password: Yup.string().min(8, 'Sua senha precisa ter no mínimo oito caracteres').max(100).required('Senha é obrigatória')
             })
-    
+
             await schema.validate(req.body, { abortEarly: false })
 
             const result = await this.#authService.signUp(req.body)

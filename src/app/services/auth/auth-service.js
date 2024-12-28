@@ -3,15 +3,13 @@ const { generateToken, decodeToken } = require('../../../shared/lib/jwt')
 
 const { AppError } = require('../../../shared/utils/app-error')
 
-const { UserRepository } = require('../../data/repositories/user-repository')
-
 const mailer = require('../../../shared/lib/mailer')
 
 class AuthService {
   #userRepository
 
-  constructor () {
-    this.#userRepository = new UserRepository()
+  constructor (userRepository) {
+    this.#userRepository = userRepository
   }
 
   signIn = async ({ email, password }) => {

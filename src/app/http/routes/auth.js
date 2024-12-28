@@ -1,12 +1,16 @@
 const { Router } = require('express')
 
-const { AuthController } = require('../controllers/auth-controller')
-
 const { verifyToken } = require('../middlewares/auth')
 
-const routes = new Router()
+const { UserRepository } = require('../../data/repositories/user-repository')
+const { AuthService } = require('../../services/auth/auth-service')
+const { AuthController } = require('../controllers/auth-controller')
 
-const authController = new AuthController()
+const userRepository = new UserRepository()
+const authService = new AuthService(userRepository)
+const authController = new AuthController(authService)
+
+const routes = new Router()
 
 routes.post('/sign-up', authController.signUp)
 routes.post('/sign-in', authController.signIn)
