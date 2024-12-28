@@ -19,13 +19,13 @@ class PostController {
         try {
             id ?
                 result = await this.#postService.readOne({ id }) :
-                result = await this.#postService.read({ reference_post: null }) 
+                result = await this.#postService.read({ reference_post: null })
 
             return res.status(200).json({
                 status: true,
                 data: result,
                 message: ''
-            })      
+            })
         } catch (error) {
             return res.status(error.code || 500).json({
                 status: false,
@@ -35,7 +35,7 @@ class PostController {
         }
     }
 
-    store = async (req, res) => {   
+    store = async (req, res) => {
         const schema = Yup.object().shape({
             content: Yup.string().min(10, 'Texto muito curto, precisa ter no mínimo 10 caracteres').required('O conteúdo é obrigatório')
         })
@@ -44,10 +44,12 @@ class PostController {
             await schema.validate(req.body, { abortEarly: false })
 
             const { content } = req.body
+            const { reference_post } = req.params
 
             const result = await this.#postService.create({
                 user_id: req.user.id,
-                content
+                content,
+                reference_post
             })
 
             return res.status(201).json({
@@ -81,10 +83,10 @@ class PostController {
             await schema.validate(req.body, { abortEarly: false })
 
             const { content } = req.body
-            
+
             const result = await this.#postService.update(
-                { content }, 
-                { 
+                { content },
+                {
                     id,
                     user_id: req.user.id
                 }
@@ -115,7 +117,7 @@ class PostController {
 
         try {
             const result = await this.#postService.delete({ id })
-            
+
             return res.status(200).json({
                 status: true,
                 data: null,
@@ -128,7 +130,7 @@ class PostController {
                 data: null,
                 message: error.message
             })
-        } 
+        }
     }
 }
 
