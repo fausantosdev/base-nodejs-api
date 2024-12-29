@@ -2,13 +2,7 @@ const { Router } = require('express')
 
 const { verifyToken } = require('../middlewares/auth')
 
-const { UserRepository } = require('../../../data/sequelize/repositories/user-repository')
-const { AuthService } = require('../../services/auth/auth-service')
-const { AuthController } = require('../controllers/auth-controller')
-
-const userRepository = new UserRepository()
-const authService = new AuthService(userRepository)
-const authController = new AuthController(authService)
+import { authController } from '../controllers'
 
 const routes = new Router()
 

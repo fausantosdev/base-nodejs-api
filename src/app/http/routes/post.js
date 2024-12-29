@@ -2,13 +2,7 @@ const { Router } = require('express')
 
 const {verifyToken } = require('../middlewares/auth')
 
-const { PostRepository } = require('../../../data/sequelize/repositories/post-repository')
-const { PostService } = require('../../services/post/post-service')
-const { PostController } = require('../controllers/post-controller')
-
-const postRepository = new PostRepository()
-const postService = new PostService(postRepository)
-const postController = new PostController(postService)
+const { postController } = require('../controllers')
 
 const routes = new Router()
 
