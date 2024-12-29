@@ -2,7 +2,7 @@ const { Router } = require('express')
 
 const { checkUserOrIsAdmin } = require('../middlewares/auth')
 
-const { UserRepository } = require('../../data/repositories/user-repository')
+const { UserRepository } = require('../../../data/sequelize/repositories/user-repository')
 const { UserService } = require('../../services/user/user-service')
 const { UserController } = require('../controllers/user-controller')
 

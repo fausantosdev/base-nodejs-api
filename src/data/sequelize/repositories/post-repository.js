@@ -1,5 +1,5 @@
-const { Post } = require('../../../data/sequelize/models/post')
-const { User } = require('../../../data/sequelize/models/user')
+const { Post } = require('../models/post')
+const { User } = require('../models/user')
 
 class PostRepository {
   #post

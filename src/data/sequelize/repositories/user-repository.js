@@ -1,4 +1,4 @@
-const { User } = require('../../../data/sequelize/models/user')
+const { User } = require('../models/user')
 
 /**
  * Acesso ao banco de dados
