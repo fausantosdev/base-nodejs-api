@@ -1,5 +1,4 @@
 const { AppError } = require('../../../shared/utils/app-error')
-const { UserRepository } = require('../../data/repositories/user-repository')
 
 /**
  * Regras de negócio
