@@ -2,8 +2,6 @@ const Yup = require('yup')
 
 const { convertErrorCode } = require('../../../shared/utils/functions')
 
-const { UserService } = require('../../services/user/user-service')
-
 class UserController {
   #userService
 

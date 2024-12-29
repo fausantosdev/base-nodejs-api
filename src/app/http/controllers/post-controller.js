@@ -2,8 +2,6 @@ const Yup = require('yup')
 
 const { convertErrorCode } = require('../../../shared/utils/functions')
 
-const { PostService } = require('../../services/post/post-service')
-
 class PostController {
     #postService
 
