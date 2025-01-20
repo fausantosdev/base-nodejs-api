@@ -3,7 +3,7 @@ const path = require('node:path')
 const morgan = require('morgan')
 
 function httpLogs(server) {
-  if(process.env.PRODUCTION)
+  if(process.env.NODE_ENV === 'production')
   {
     let accessLogStream = rfs.createStream('request.log', {
       interval: '1d', // rotate daily
@@ -15,7 +15,7 @@ function httpLogs(server) {
   else
   {
     server.use(morgan('dev'))
-  }  
+  }
 }
 
 module.exports = { httpLogs }
