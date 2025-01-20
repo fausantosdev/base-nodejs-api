@@ -2,10 +2,13 @@ const nodemailer = require('nodemailer')
 const hbs = require('nodemailer-express-handlebars')
 const { resolve } = require('path')
 
-const { host, port, auth } = require('../../config/nodemailer') 
-
 const transport = nodemailer.createTransport({
-    host, port, auth
+    host: process.env.MAIL_HOST,
+    port: process.env.MAIL_PORT,
+    auth: {
+      user: process.env.MAIL_USER,
+      pass: process.env.MAIL_PASS
+    }
 })
 
 transport.use('compile', hbs({
