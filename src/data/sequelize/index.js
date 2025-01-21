@@ -3,6 +3,7 @@ const Sequelize = require('sequelize')
 const logger = require('../../shared/lib/logger')
 
 const dbConfig = require('../../config/sequelize')
+const { returnsBbSettings } = require('../../shared/utils/functions')
 
 const { User } = require('./models/user')
 const { Chat } = require('./models/chat')
@@ -15,8 +16,8 @@ const models = [ User, Chat, Member, Message, Post ]
 class Database {
   #connection
 
-  constructor() {
-    this.#connection = new Sequelize(dbConfig.development)
+  constructor(teste) {
+    this.#connection = new Sequelize(returnsBbSettings())
     this.#loadModels()
   }
 
@@ -25,6 +26,7 @@ class Database {
   }
 
   close() {
+    console.log('closing connection')
     this.#connection.close()
   }
 
