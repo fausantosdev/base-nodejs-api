@@ -2,7 +2,6 @@ const Sequelize = require('sequelize')
 
 const logger = require('../../shared/lib/logger')
 
-const dbConfig = require('../../config/sequelize')
 const { returnsBbSettings } = require('../../shared/utils/functions')
 
 const { User } = require('./models/user')
@@ -23,7 +22,7 @@ class Database {
   }
 
   close() {
-    console.log('closing connection')
+    logger.info(`x closing database connection`)
     this.#connection.close()
   }
 
