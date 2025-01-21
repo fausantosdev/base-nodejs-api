@@ -6,12 +6,9 @@ const dbConfig = require('../../config/sequelize')
 const { returnsBbSettings } = require('../../shared/utils/functions')
 
 const { User } = require('./models/user')
-const { Chat } = require('./models/chat')
-const { Member } = require('./models/member')
-const { Message } = require('./models/message')
 const { Post } = require('./models/post')
 
-const models = [ User, Chat, Member, Message, Post ]
+const models = [ User, Post ]
 
 class Database {
   #connection
