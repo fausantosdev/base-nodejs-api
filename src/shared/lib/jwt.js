@@ -1,9 +1,11 @@
 const { sign, verify } = require('jsonwebtoken')
 
-const authConfig = require('../../config/auth')
-
 const generateToken = (payload) => {
-  return sign(payload, authConfig.secret, { expiresIn: authConfig.expiresIn })
+  return sign(payload,
+    process.env.JWT_SECRET,
+    {
+      expiresIn: process.env.JWT_EXPIRATION_TIME
+    })
 }
 
 const decodeToken = (token) => {

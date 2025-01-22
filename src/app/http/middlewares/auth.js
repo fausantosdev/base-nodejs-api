@@ -1,23 +1,21 @@
 const jwt = require('jsonwebtoken')
 const { promisify } = require('util')
 
-const authConfig  = require('../../../config/auth')
-
 const verifyToken = async (req, res, next) => {
   const authHeader = req.headers.authorization
 
   if (!authHeader) {
-      return res.status(401).json({ 
+      return res.status(401).json({
           status: false,
           data: null,
-          message: 'Token not provided' 
+          message: 'Token not provided'
       })
   }
 
   const token = authHeader.split(' ')[1]
 
   try {
-    const decoded = await promisify(jwt.verify)(token, authConfig.secret)
+    const decoded = await promisify(jwt.verify)(token, process.env.process.env.JWT_SECRET)
 
     req.user = decoded.user
 
@@ -45,7 +43,7 @@ const isAdmin = (req, res, next) => {
       }
     } catch (err) {
       return res.status(401).json({
-         status: false,  
+         status: false,
          data: null,
          message: err.message
       })
@@ -67,7 +65,7 @@ const checkUserOrIsAdmin = (req, res, next) => {
       }
     } catch (err) {
       return res.status(401).json({
-         status: false,  
+         status: false,
          data: null,
          message: err.message
       })
