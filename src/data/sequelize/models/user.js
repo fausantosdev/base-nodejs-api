@@ -33,9 +33,8 @@ class User extends Model {
   }
 
   static associate(models) {
-    this.hasMany(models.Member, { foreignKey: 'user_id', as: 'members' })
     this.hasMany(models.Post, { foreignKey: 'user_id', as: 'posts' })
-  } 
+  }
 }
 
 module.exports = { User }
