@@ -9,7 +9,7 @@ const generateToken = (payload) => {
 }
 
 const decodeToken = (token) => {
-  return verify(token, authConfig.secret)
+  return verify(token, process.env.JWT_SECRET)
 }
 
 module.exports = {
