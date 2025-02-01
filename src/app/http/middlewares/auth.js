@@ -15,7 +15,7 @@ const verifyToken = async (req, res, next) => {
   const token = authHeader.split(' ')[1]
 
   try {
-    const decoded = await promisify(jwt.verify)(token, process.env.process.env.JWT_SECRET)
+    const decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET)
 
     req.user = decoded.user
 
