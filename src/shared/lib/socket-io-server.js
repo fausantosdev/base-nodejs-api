@@ -25,7 +25,7 @@ class SocketIo {
       server.request.io = socket
     })
 
-    return server
+    return httpServer
   }
 }
 
