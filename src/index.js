@@ -11,7 +11,7 @@ Database
     require('./server')
       .Server
       .start(process.env.PORT || 3337)
-  })
+    })
   .catch((error) => {
     logger.error(`x Oops! An error occurred:\n${error}`)
   })
