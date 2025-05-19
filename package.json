@@ -34,7 +34,7 @@
     "nodemailer-express-handlebars": "^6.1.0",
     "pg": "^8.13.3",
     "pg-hstore": "^2.3.4",
-    "pino": "^9.6.0",
+    "pino": "^9.7.0",
     "pino-pretty": "^10.0.0",
     "redis": "^4.7.0",
     "rotating-file-stream": "^3.2.6",
