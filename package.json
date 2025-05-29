@@ -36,7 +36,7 @@
     "pg-hstore": "^2.3.4",
     "pino": "^9.6.0",
     "pino-pretty": "^10.0.0",
-    "redis": "^4.7.0",
+    "redis": "^5.1.1",
     "rotating-file-stream": "^3.2.6",
     "sequelize": "^6.37.5",
     "socket.io": "^4.7.1",
