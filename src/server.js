@@ -40,7 +40,10 @@ class Server {
   start = async (port) => {
     IO
       .start(this.#server)
-      .listen(port, () => {
+      .listen({
+        port,
+        host: '0.0.0.0'
+      }, () => {
         logger.info(`~ server running on port ${port}`)
       })
   }
