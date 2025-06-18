@@ -1,12 +1,15 @@
 require('dotenv').config()
 
 const { Database } = require('./data/sequelize')
+const { redisHelper } = require('./data/redis/redis-helper')
 const logger = require('./shared/lib/logger')
 
 Database
   .init()
-  .then(() => {
+  .then(async () => {
     logger.info(`~ database connection has been established successfully`)
+
+    await redisHelper.connect()
 
     require('./server')
       .Server
