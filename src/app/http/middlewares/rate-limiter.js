@@ -1,41 +1,29 @@
-const { createClient } = require('redis')
+const { redisHelper } = require('../../../data/redis/redis-helper')
+const { AppError } = require('../../../shared/utils/app-error')
 
 const rateLimiter = (resource = null, limit = 5) => async (req, res, next) => {
+  const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress
 
-    const client = createClient({
-        password: process.env.REDIS_PASSWORD,
-        socket: {
-            host: process.env.REDIS_URL,
-            port: process.env.REDIS_PORT
-        }
-    })
+  const url = resource || req.originalUrl
+  let key = `rate-limit-${url}-${ip}`
 
-    client.on('error', err => console.log('Redis Client Error: ', err))
+  try {
+    const requestCount = Number(await redisHelper.get(key) || 0) + 1
 
-    await client.connect()
+    await redisHelper.set(key, String(requestCount), 60)
 
-    const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress
-
-    const url = resource || req.originalUrl
-    let key = `rate-limit-${url}-${ip}`
-
-    const requestCount = Number(await client.get(key) || 0) + 1
-
-    await client.set(key, requestCount, { expiration: 60 })
-
-    if (requestCount > limit) {
-        return res.status(401).json({
-            status: false,
-            data: null,
-            message: 'Aguarde 1 minuto antes de tentar novamente. Obrigado!'
-        })
-    }
-
-    await client.disconnect()
+    if (requestCount > limit) throw new AppError('Aguarde 1 minuto antes de tentar novamente. Obrigado!', 401)
 
     next()
+  } catch (error) {
+    return res.status(error.code).json({
+      status: false,
+      data: null,
+      message: error.message
+    })
+  }
 }
 
 module.exports = {
-    rateLimiter
+  rateLimiter
 }
