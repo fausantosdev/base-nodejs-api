@@ -18,6 +18,8 @@ class Server {
 
     this.#middlewares()
     this.#routes()
+
+    this.#server.use(GlobalErrorHandler)
   }
 
   #middlewares = () => {
@@ -29,8 +31,6 @@ class Server {
 
     // Rota para os arquivos estáticos(imagens) dos posts.
     this.#server.use('/files', express.static(path.resolve(__dirname, '..', 'tmp', 'uploads')))
-
-    this.#server.use(GlobalErrorHandler)
   }
 
   #routes = () => {
