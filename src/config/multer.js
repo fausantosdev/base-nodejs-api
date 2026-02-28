@@ -2,6 +2,8 @@ const multer = require('multer')
 const { resolve } = require('path')
 const crypto = require('crypto')
 
+const { toSlug } = require('../shared/utils/functions')
+
 module.exports = {
     dest: resolve(__dirname, '..', '..', 'tmp', 'uploads'),
     storage: multer.diskStorage({
@@ -12,7 +14,7 @@ module.exports = {
            crypto.randomBytes(16, (err, hash) => {
             if(err) cb(err)
 
-            const filename = `${hash.toString('hex')}-${file.originalname}`
+            const filename = `${hash.toString('hex')}-${toSlug(file.originalname)}`
 
             cb(null, filename)
             })
