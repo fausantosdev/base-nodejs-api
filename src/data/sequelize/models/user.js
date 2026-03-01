@@ -10,6 +10,7 @@ class User extends Model {
         email: DataTypes.STRING,
         password: DataTypes.VIRTUAL,
         password_hash: DataTypes.STRING,
+        avatar: DataTypes.STRING,
         type: DataTypes.ENUM('admin', 'user'),
         password_reset_token: DataTypes.STRING,
         password_reset_expires: DataTypes.DATE

@@ -1,6 +1,9 @@
 const Yup = require('yup')
 
+//const formidableErrors = formidable.errors
+
 const { convertErrorCode } = require('../../../shared/utils/functions')
+const { removeFile } = require('../../../shared/utils/remove-file')
 
 class UserController {
   #userService
@@ -85,6 +88,34 @@ class UserController {
       return res.status(200).json({
         status: true,
         data: result,
+        message: 'Usuário atualizado com sucesso'
+      })
+
+    } catch (error) {
+      const err = {
+        code: error instanceof Yup.ValidationError ? 400 : convertErrorCode(error.code),
+        message: error instanceof Yup.ValidationError ? error.errors : error.message
+      }
+
+      return res.status(err.code).json({
+        status: false,
+        data: null,
+        message: err.message
+      })
+    }
+  }
+
+  updateAvatar= async (req, res) =>{
+    try {
+      const { id } = req.user
+
+      const result = await this.#userService.updateAvatar({
+        userId: id, avatar: req.file.filename })
+
+      return res.status(200).json({
+        status: true,
+        data: result,
+
         message: 'Usuário atualizado com sucesso'
       })
 

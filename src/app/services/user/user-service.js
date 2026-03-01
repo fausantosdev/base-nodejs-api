@@ -1,72 +1,90 @@
 const { AppError } = require('../../../shared/utils/app-error')
+const { removeFile } = require('../../../shared/utils/remove-file')
 
 /**
  * Regras de negócio
  */
 
 class UserService {
-    #userRepository
+  #userRepository
 
-    constructor (userRepository) {
-        this.#userRepository = userRepository
+  constructor (userRepository) {
+    this.#userRepository = userRepository
+  }
+
+  create = async ({ name, username, email, password }) => {
+    const usernameExixts = await this.#userRepository.readOne({ username })
+
+    if (usernameExixts) throw new AppError('Username já está sendo utilizado')
+
+    const emailExixts = await this.#userRepository.readOne({ email })
+
+    if (emailExixts) throw new AppError('E-mail já está sendo utilizado')
+
+    const result = await this.#userRepository.create({
+      name,
+      username,
+      email,
+      password
+    })
+
+    return result
+  }
+
+  read = async (where) => {
+    const result = await this.#userRepository.read(where)// <- { name: name }
+
+    if ( !result ) throw new AppError('Usuário não encontrado')
+
+    return result
+  }
+
+  readOne = async (where) => {
+    const result = await this.#userRepository.readOne(where)
+
+    if ( !result ) throw new AppError('Usuário não encontrado')
+
+    return result
+  }
+
+  update = async (data, where) => {
+    if ( Object.keys(data).length === 0 ) throw new AppError('Nenhum dado enviado', 400)
+
+    /*
+        LEMBRAR: validar campos unicos para evitar que atualize com mesmo nome dos outros
+    */
+
+    const result = await this.#userRepository.update(data, where)// -> { name: Maria }, { id: 332 }
+
+    if (!result) throw new AppError('Usuário não encontrado')
+
+    return result
+  }
+
+  updateAvatar = async ({ userId, avatar }) => {
+    const userExists = await this.#userRepository.readOne({
+      id: userId
+    })
+
+    if (!userExists) throw new AppError('Usuário não encontrado')
+
+    if (userExists.avatar) await removeFile(userExists.avatar)// -> remove o arquivo antigo do avatar
+
+    const updatedUser = await this.#userRepository.update({ avatar }, { id: userId })
+
+    return {
+      id: updatedUser.id,
+      avatar: updatedUser.avatar
     }
+  }
 
-    create = async ({ name, username, email, password }) => {
-        const usernameExixts = await this.#userRepository.readOne({ username })
+  delete = async (where) => {
+    const result = await this.#userRepository.delete(where)// -> { name: Maria } or { id: 21 }
 
-        if (usernameExixts) throw new AppError('Username já está sendo utilizado')
+    if (!result) throw new AppError('Usuário não encontrado')
 
-        const emailExixts = await this.#userRepository.readOne({ email })
-
-        if (emailExixts) throw new AppError('E-mail já está sendo utilizado')
-
-        const result = await this.#userRepository.create({
-            name,
-            username,
-            email,
-            password
-        })
-
-        return result
-    }
-
-    read = async (where) => {
-        const result = await this.#userRepository.read(where)// <- { name: name }
-
-        if ( !result ) throw new AppError('Usuário não encontrado')
-
-        return result
-    }
-
-    readOne = async (where) => {
-        const result = await this.#userRepository.readOne(where)
-
-        if ( !result ) throw new AppError('Usuário não encontrado')
-
-        return result
-    }
-
-    update = async (data, where) => {
-        if ( Object.keys(data).length === 0 ) throw new AppError('Nenhum dado enviado', 400)
-
-        /*
-            LEMBRAR: validar campos unicos para evitar que atualize com mesmo nome dos outros
-        */
-
-        const result = await this.#userRepository.update(data, where)// -> { name: Maria }, { id: 332 }
-
-        if (!result) throw new AppError('Usuário não encontrado')
-
-        return result
-    }
-
-    delete = async (where) => {
-        const result = await this.#userRepository.delete(where)// -> { name: Maria } or { id: 21 }
-
-        if (!result) throw new AppError('Usuário não encontrado')
-
-        return true
-    }
+    return true
+  }
 }
 
 module.exports = { UserService }
