@@ -3,12 +3,10 @@ const cors = require('cors')
 const path = require('path')
 
 const logger = require('./shared/lib/logger')
-const { IO } = require('./shared/lib/socket-io-server')
 const { GlobalErrorHandler } = require('./shared/utils/global-error-handler')
 const { httpLogs } = require('./app/http/middlewares/http-logs')
 
 const routes = require('./app/http/routes')
-const { error } = require('console')
 
 class Server {
   #server
@@ -38,8 +36,7 @@ class Server {
   }
 
   start = async (port) => {
-    IO
-      .start(this.#server)
+    this.#server
       .listen({
         port,
         host: '0.0.0.0'

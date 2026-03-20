@@ -1,4 +1,4 @@
-const { AppError } = require('../../../shared/utils/app-error')
+const { AppError } = require('../../shared/utils/app-error')
 
 class PostService {
     #postRepository

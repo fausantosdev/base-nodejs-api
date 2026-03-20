@@ -5,7 +5,7 @@ const upload = multer(require('../../../config/multer'))
 
 const { checkUserOrIsAdmin } = require('../middlewares/auth')
 
-const { userController } = require('../di/controllers')
+const { userController } = require('../controllers')
 
 const routes = new Router()
 

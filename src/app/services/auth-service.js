@@ -1,9 +1,9 @@
-const { randomBytes } = require('../../../shared/lib/hash')
-const { generateToken, decodeToken } = require('../../../shared/lib/jwt')
+const { randomBytes } = require('../../shared/lib/hash')
+const { generateToken, decodeToken } = require('../../shared/lib/jwt')
 
-const { AppError } = require('../../../shared/utils/app-error')
+const { AppError } = require('../../shared/utils/app-error')
 
-const mailer = require('../../../shared/lib/mailer')
+const mailer = require('../../shared/lib/mailer')
 
 class AuthService {
   #userRepository

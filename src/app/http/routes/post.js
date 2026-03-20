@@ -2,7 +2,7 @@ const { Router } = require('express')
 
 const {verifyToken } = require('../middlewares/auth')
 
-const { postController } = require('../di/controllers')
+const { postController } = require('../controllers')
 
 const routes = new Router()
 
