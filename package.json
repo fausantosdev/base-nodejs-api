@@ -44,7 +44,7 @@
   },
   "devDependencies": {
     "git-commit-msg-linter": "^5.0.6",
-    "nodemon": "^2.0.13",
+    "nodemon": "^3.1.14",
     "sequelize-cli": "^6.5.2"
   }
 }
