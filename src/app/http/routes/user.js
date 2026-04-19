@@ -10,7 +10,7 @@ const { userController } = require('../controllers')
 const routes = new Router()
 
 routes.post('/', userController.store)
-routes.get('/:id?', checkUserOrIsAdmin, userController.index)
+routes.get('/:username?', checkUserOrIsAdmin, userController.index)
 routes.put('/:id', checkUserOrIsAdmin, userController.update)
 routes.patch(
     '/:id',

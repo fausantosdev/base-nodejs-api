@@ -13,13 +13,13 @@ class UserController {
   }
 
   index = async (req, res) => {
-    const { id } = req.params
+    const { username } = req.params
 
     let result = null
 
     try {
-      id ?
-        result = await this.#userService.readOne({ id }) :
+      username ?
+        result = await this.#userService.readOne({ username }) :
         result = await this.#userService.read()
 
       return res.status(200).json({
