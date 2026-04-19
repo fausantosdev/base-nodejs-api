@@ -12,7 +12,7 @@ const routes = new Router()
 routes.post('/', userController.store)
 routes.get('/:username?', verifyToken, userController.index)
 routes.get('/profile/me', checkUserOrIsAdmin, userController.profile)
-routes.put('/:id', checkUserOrIsAdmin, userController.update)
+routes.put('/', checkUserOrIsAdmin, userController.update)
 routes.patch(
     '/:id',
     [

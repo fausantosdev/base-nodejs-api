@@ -90,7 +90,7 @@ class UserController {
   }
 
   update = async (req, res) =>{
-    const { id } = req.params
+    const { user } = req
 
     try {
       if (req.body.password) {
@@ -103,7 +103,7 @@ class UserController {
         await schema.validate(req.body, { abortEarly: false })
       }
 
-      const result = await this.#userService.update(req.body, { id })
+      const result = await this.#userService.update(req.body, { id: user.id })
 
       return res.status(200).json({
         status: true,
