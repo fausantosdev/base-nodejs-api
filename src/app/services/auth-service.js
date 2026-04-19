@@ -13,7 +13,7 @@ class AuthService {
   }
 
   signIn = async ({ email, password }) => {
-    const user = await this.#userRepository.readOne({ email })
+    const user = await this.#userRepository.readOne({ where: { email } })
 
     if(!user) throw new AppError('Email não cadastrado no sistema')
 
@@ -127,7 +127,7 @@ class AuthService {
   }
 
   resetPassword = async (token, email, newPassword) => {
-    const user = await this.#userRepository.readOne({ email })
+    const user = await this.#userRepository.readOne({ where: { email } })
 
     if (!user) throw new AppError('Email não cadastrado no sistema')
 
