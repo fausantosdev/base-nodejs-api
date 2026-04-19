@@ -36,6 +36,26 @@ class UserController {
     }
   }
 
+  profile = async (req, res) => {
+    const { user } = req
+
+    try {
+      const result = await this.#userService.getUser(user.id)
+
+      return res.status(200).json({
+        status: true,
+        data: result,
+        message: ''
+      })
+    } catch (error) {
+      return res.status(error.code || 500).json({
+        status: false,
+        data: null,
+        message: error.message
+      })
+    }
+  }
+
   store = async (req, res) => {
     try {
       const schema = Yup.object().shape({

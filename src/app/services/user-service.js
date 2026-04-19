@@ -48,6 +48,20 @@ class UserService {
     return result
   }
 
+  getUser = async (id) => {
+    const result = await this.#userRepository.readOne({
+      where: { id },
+      exclude: [
+        'id',
+        'password_hash',
+        'password_reset_token',
+        'password_reset_expires'
+      ]
+    })
+
+    return result
+  }
+
   readOne = async (where) => {
     const result = await this.#userRepository.readOne({
       where,

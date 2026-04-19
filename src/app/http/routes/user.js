@@ -3,14 +3,15 @@ const multer = require('multer')
 
 const upload = multer(require('../../../config/multer'))
 
-const { checkUserOrIsAdmin } = require('../middlewares/auth')
+const { verifyToken, checkUserOrIsAdmin } = require('../middlewares/auth')
 
 const { userController } = require('../controllers')
 
 const routes = new Router()
 
 routes.post('/', userController.store)
-routes.get('/:username?', checkUserOrIsAdmin, userController.index)
+routes.get('/:username?', verifyToken, userController.index)
+routes.get('/profile/me', checkUserOrIsAdmin, userController.profile)
 routes.put('/:id', checkUserOrIsAdmin, userController.update)
 routes.patch(
     '/:id',
