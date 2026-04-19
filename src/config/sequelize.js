@@ -11,12 +11,6 @@ module.exports = {
             timestamps: true,
             underscored: true,
         },
-        dialectOptions: {
-            ssl: {
-                require: true,
-                rejectUnauthorized: false
-            }
-        },
     },
     production: {
         dialect: process.env.DB_DIALECT,
