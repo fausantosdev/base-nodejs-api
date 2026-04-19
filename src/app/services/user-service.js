@@ -32,7 +32,16 @@ class UserService {
   }
 
   read = async (where) => {
-    const result = await this.#userRepository.read(where)// <- { name: name }
+    const result = await this.#userRepository.read({
+      where,
+      exclude: [
+        'id',
+        'password_hash',
+        'password_reset_token',
+        'password_reset_expires',
+        'updated_at'
+      ]
+    })
 
     if ( !result ) throw new AppError('Usuário não encontrado')
 
@@ -40,7 +49,16 @@ class UserService {
   }
 
   readOne = async (where) => {
-    const result = await this.#userRepository.readOne(where)
+    const result = await this.#userRepository.readOne({
+      where,
+      exclude: [
+        'id',
+        'password_hash',
+        'password_reset_token',
+        'password_reset_expires',
+        'updatedAt'
+      ]
+    })// <- { where: { name: name }, exclude: [ 'password_hash', 'any_field' ] }
 
     if ( !result ) throw new AppError('Usuário não encontrado')
 

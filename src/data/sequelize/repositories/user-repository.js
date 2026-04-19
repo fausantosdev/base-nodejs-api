@@ -22,18 +22,26 @@ class UserRepository {
         return user
     }
 
-    read = async (where = {}) => {
+    read = async ({ where = {}, exclude = [] }) => {
         const user = where ?
-            await this.#user.findAll({ where }) :
-            await this.#user.findAll()
-
-        if (!user) return false
+            await this.#user.findAll({
+              where,
+              attributes: {
+                exclude
+              }
+            }) :
+            await this.#user.findAll({ attributes: { exclude } })
 
         return user
     }
 
-    readOne = async (where) => {
-        const user = await this.#user.findOne({ where })
+    readOne = async ({ where, exclude = [] }) => {
+        const user = await this.#user.findOne({
+          where,
+          attributes: {
+            exclude
+          }
+        })
 
         if (!user) return false
 
