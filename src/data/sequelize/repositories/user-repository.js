@@ -55,7 +55,13 @@ class UserRepository {
 
         const updated = await user.update(data)
 
-        return updated
+        const {
+          password_hash,
+          password_reset_token,
+          password_reset_expires,
+          ...safeUser } = updated.toJSON()
+
+        return safeUser
     }
 
     delete = async (where) => {
