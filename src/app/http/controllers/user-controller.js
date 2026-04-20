@@ -125,17 +125,16 @@ class UserController {
     }
   }
 
-  updateAvatar= async (req, res) =>{
+  updateAvatar = async (req, res) =>{
     try {
-      const { id } = req.user
+      const { user } = req
 
       const result = await this.#userService.updateAvatar({
-        userId: id, avatar: req.file.filename })
+        userId: user.id, avatar: req.file.filename })
 
       return res.status(200).json({
         status: true,
         data: result,
-
         message: 'Usuário atualizado com sucesso'
       })
 
@@ -154,15 +153,15 @@ class UserController {
   }
 
   remove = async (req, res) => {
-    const id = req.params.id
+    const { user } = req
 
     try {
-      const result = await this.#userService.delete({ id })
+      const result = await this.#userService.delete({ id: user.id })
 
       return res.status(200).json({
-        status: true,
+        status: result,
         data: null,
-        message: ''
+        message: result ? 'Conta removida com sucesso' : ''
       })
 
     } catch (error) {

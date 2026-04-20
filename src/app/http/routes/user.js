@@ -14,13 +14,13 @@ routes.get('/:username?', verifyToken, userController.index)
 routes.get('/profile/me', checkUserOrIsAdmin, userController.profile)
 routes.put('/', checkUserOrIsAdmin, userController.update)
 routes.patch(
-    '/:id',
+    '/',
     [
       checkUserOrIsAdmin,
       upload.single('avatar')
     ],
     userController.updateAvatar
   )
-routes.delete('/:id', checkUserOrIsAdmin, userController.remove)
+routes.delete('/', checkUserOrIsAdmin, userController.remove)
 
 module.exports = routes
