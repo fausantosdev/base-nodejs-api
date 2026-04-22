@@ -5,19 +5,19 @@ const crypto = require('crypto')
 const { toSlug } = require('../shared/utils/functions')
 
 module.exports = {
-    dest: resolve(__dirname, '..', '..', 'tmp', 'uploads'),
+    dest: resolve(__dirname, '..', '..', 'storage', 'uploads'),
     storage: multer.diskStorage({
         destination: (req, file, cb) => {
-            cb(null, resolve(__dirname, '..', '..', 'tmp', 'uploads'))
+            cb(null, resolve(__dirname, '..', '..', 'storage', 'uploads'))
         },
         filename: (req, file, cb) => {
-           crypto.randomBytes(16, (err, hash) => {
+          crypto.randomBytes(16, (err, hash) => {
             if(err) cb(err)
 
             const filename = `${hash.toString('hex')}-${toSlug(file.originalname)}`
 
             cb(null, filename)
-            })
+          })
         }
     }),
     limits: {

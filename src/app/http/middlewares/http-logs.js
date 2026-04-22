@@ -7,7 +7,7 @@ function httpLogs(server) {
   {
     let accessLogStream = rfs.createStream('request.log', {
       interval: '1d', // rotate daily
-      path: path.join(path.resolve(__dirname, '..', '..', '..'), 'log')
+      path: path.join(path.resolve(__dirname, '..', '..', '..', '..', 'storage'), 'logs')
     })
 
     server.use(morgan('combined', { stream: accessLogStream }))

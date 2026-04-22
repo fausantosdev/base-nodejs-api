@@ -28,7 +28,7 @@ class Server {
     this.#server.use(cors())
 
     // Rota para os arquivos estáticos(imagens) dos posts.
-    this.#server.use('/files', express.static(path.resolve(__dirname, '..', 'tmp', 'uploads')))
+    this.#server.use('/files', express.static(path.resolve(__dirname, '..', 'storage', 'uploads')))
   }
 
   #routes = () => {
