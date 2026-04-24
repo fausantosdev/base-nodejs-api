@@ -6,8 +6,8 @@ const { returnsBbSettings } = require('../../shared/utils/functions')
 
 const { User } = require('./models/user')
 const { Post } = require('./models/post')
-
-const models = [ User, Post ]
+const { PostReaction } = require('./models/post_reaction')
+const models = [ User, Post, PostReaction ]
 
 class Database {
   #connection

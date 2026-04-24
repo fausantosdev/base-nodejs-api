@@ -35,6 +35,12 @@ class User extends Model {
 
   static associate(models) {
     this.hasMany(models.Post, { foreignKey: 'user_id', as: 'posts' })
+    this.belongsToMany(models.Post, {
+      through: models.PostReaction,
+      foreignKey: 'user_id',
+      otherKey: 'post_id',
+      as: 'liked_posts'
+    })
   }
 }
 

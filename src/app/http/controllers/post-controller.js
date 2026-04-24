@@ -4,9 +4,11 @@ const { convertErrorCode } = require('../../../shared/utils/functions')
 
 class PostController {
     #postService
+    #postReactionService
 
-    constructor (postService) {
+    constructor (postService, postReactionService) {
         this.#postService = postService
+        this.#postReactionService = postReactionService
     }
 
     index = async (req, res) => {
@@ -108,6 +110,30 @@ class PostController {
                 message: err.message
             })
         }
+    }
+
+    toggleLike = async (req, res) =>{
+      const { id } = req.params
+
+      try {
+        const result = await this.#postReactionService.like({
+          user_id: req.user.id,
+          post_id: id
+        })
+
+        return res.status(200).json({
+          status: true,
+          data: { id, result },
+          message: ''
+        })
+
+      } catch (error) {
+        return res.status(500).json({
+          status: false,
+          data: null,
+          message: error.message
+        })
+      }
     }
 
     remove = async (req, res) => {

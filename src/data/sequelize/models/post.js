@@ -20,6 +20,12 @@ class Post extends Model {
     this.belongsTo(models.User, { foreignKey: 'user_id', as: 'author' })
     this.hasMany(models.Post, { foreignKey: 'reference_post', as: 'comments' })
     this.belongsTo(models.Post, { foreignKey: 'reference_post', as: 'post' })
+    this.belongsToMany(models.User, {
+      through: models.PostReaction,
+      foreignKey: 'post_id',
+      otherKey: 'user_id',
+      as: 'liked_by'
+    })
   }
 }
 

@@ -1,4 +1,4 @@
-const { authService, userService, postService } = require('../../services/index')
+const { authService, userService, postService, postReactionService } = require('../../services/index')
 
 const { AuthController } = require('./auth-controller')
 const { UserController } = require('./user-controller')
@@ -14,6 +14,7 @@ module.exports = {
   ),
 
   postController: new PostController(
-    postService
+    postService,
+    postReactionService
   )
 }
