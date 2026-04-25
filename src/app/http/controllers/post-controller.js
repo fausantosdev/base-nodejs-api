@@ -35,6 +35,26 @@ class PostController {
         }
     }
 
+    comments = async (req, res) => {
+      const { postId } = req.params
+
+      try {
+        const result = await this.#postService.fetchComments(postId)
+
+        return res.status(200).json({
+          status: true,
+          data: result,
+          message: ''
+        })
+      } catch (error) {
+        return res.status(error.code || 500).json({
+          status: false,
+          data: null,
+          message: error.message
+        })
+      }
+    }
+
     store = async (req, res) => {
         const schema = Yup.object().shape({
             content: Yup.string().min(10, 'Texto muito curto, precisa ter no mínimo 10 caracteres').required('O conteúdo é obrigatório')

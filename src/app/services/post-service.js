@@ -32,6 +32,12 @@ class PostService {
         return result
     }
 
+    fetchComments = async (postId) => {
+      const result = await this.#postRepository.read({ reference_post: postId })
+
+      return result
+    }
+
     readOne = async (where) => {
         const result = await this.#postRepository.readOne(where)
 

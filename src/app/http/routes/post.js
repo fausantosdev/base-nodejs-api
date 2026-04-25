@@ -8,6 +8,7 @@ const routes = new Router()
 
 routes.post('/:reference_post?', verifyToken, postController.store)
 routes.get('/:id?', postController.index)
+routes.get('/:id/comments', postController.comments)
 routes.put('/:id', verifyToken, postController.update)
 routes.delete('/:id', verifyToken, postController.remove)
 routes.patch('/:id/like', verifyToken, postController.toggleLike)
