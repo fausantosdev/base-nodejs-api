@@ -24,8 +24,8 @@ class PostService {
         return result
     }
 
-    read = async (where) => {
-        const result = await this.#postRepository.read(where)// <- { name: name }
+    read = async () => {
+        const result = await this.#postRepository.read({ reference_post: null })
 
         if ( !result ) throw new AppError('Post não encontrado')
 

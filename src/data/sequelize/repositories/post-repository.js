@@ -1,3 +1,4 @@
+const Sequelize = require('sequelize')
 const { Post } = require('../models/post')
 const { User } = require('../models/user')
 
@@ -22,7 +23,17 @@ class PostRepository {
     const post = where ?
       await this.#post.findAll({
         where,
-        attributes: [ 'id', 'reference_post', 'content', 'created_at', 'updated_at'  ],
+        attributes: [
+          'id', 'content', 'created_at', 'updated_at',
+          [
+            Sequelize.fn('COUNT', Sequelize.col('comments.id')),
+            'comments_count'
+          ],
+          [
+            Sequelize.fn('COUNT', Sequelize.col('liked_by->PostReaction')),
+            'likes_count'
+          ]
+        ],
         include: [
           {
             model: User,
@@ -32,19 +43,19 @@ class PostRepository {
           {
             model: Post,
             as: 'comments',
-            attributes: [ 'id', 'content', 'created_at', 'updated_at' ],
-            include: [
-              {
-                model: User,
-                as: 'author',
-                attributes: [ 'id', 'name' ]
-              },
-            ]
+            attributes: [],
+            duplicating: false
+          },
+          {
+            association: 'liked_by',
+            attributes: [],
+            through: { attributes: [] },
+            duplicating: false
           }
         ],
+        group: [ 'Post.id', 'author.id' ],
         order: [
           ['created_at', 'DESC'],
-          ['comments', 'created_at', 'ASC']
         ]
       }) :
       await this.#post.findAll({

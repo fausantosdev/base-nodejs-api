@@ -19,7 +19,7 @@ class PostController {
         try {
             id ?
                 result = await this.#postService.readOne({ id }) :
-                result = await this.#postService.read({ reference_post: null })
+                result = await this.#postService.read()
 
             return res.status(200).json({
                 status: true,
