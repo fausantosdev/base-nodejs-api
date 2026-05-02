@@ -36,10 +36,10 @@ class PostController {
     }
 
     comments = async (req, res) => {
-      const { postId } = req.params
+      const { id } = req.params
 
       try {
-        const result = await this.#postService.fetchComments(postId)
+        const result = await this.#postService.fetchComments(id)
 
         return res.status(200).json({
           status: true,
