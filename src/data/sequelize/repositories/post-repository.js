@@ -26,11 +26,11 @@ class PostRepository {
         attributes: [
           'id', 'content', 'created_at', 'updated_at',
           [
-            Sequelize.fn('COUNT', Sequelize.col('comments.id')),
+            Sequelize.fn('COUNT', Sequelize.fn('DISTINCT', Sequelize.col('comments.id'))),
             'comments_count'
           ],
           [
-            Sequelize.fn('COUNT', Sequelize.col('liked_by->PostReaction')),
+            Sequelize.fn('COUNT', Sequelize.fn('DISTINCT', Sequelize.col('liked_by.id'))),
             'likes_count'
           ]
         ],
