@@ -1,4 +1,5 @@
 const { AppError } = require('../../shared/utils/app-error')
+const { redisHelper } = require('../../data/redis/redis-helper')
 
 class PostService {
     #postRepository
@@ -25,9 +26,18 @@ class PostService {
     }
 
     read = async () => {
+        const cacheKey = 'cachedPosts'
+        const cachedPosts = await redisHelper.get(cacheKey)
+
+        if(cachedPosts) {
+          return JSON.parse(cachedPosts)
+        }
+
         const result = await this.#postRepository.read({ reference_post: null })
 
         if ( !result ) throw new AppError('Post não encontrado')
+
+        await redisHelper.set('cachedPosts', JSON.stringify(result), 60)
 
         return result
     }
