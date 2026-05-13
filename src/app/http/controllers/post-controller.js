@@ -13,13 +13,14 @@ class PostController {
 
     index = async (req, res) => {
         const { id } = req.params
+        const { user } = req
 
         let result = null
 
         try {
             id ?
                 result = await this.#postService.readOne({ id }) :
-                result = await this.#postService.read()
+                result = await this.#postService.read(user.id)
 
             return res.status(200).json({
                 status: true,

@@ -19,21 +19,37 @@ class PostRepository {
     return post
   }
 
-  read = async (where = null) => {
+  read = async ({ where = null, user_id = null }) => {
+    const attributes = [
+      'id', 'content', 'created_at', 'updated_at',
+      [
+        Sequelize.fn('COUNT', Sequelize.fn('DISTINCT', Sequelize.col('comments.id'))),
+        'comments_count'
+      ],
+      [
+        Sequelize.fn('COUNT', Sequelize.fn('DISTINCT', Sequelize.col('liked_by.id'))),
+        'likes_count'
+      ],
+    ]
+
+    if(user_id) {
+      attributes.push([
+        Sequelize.literal(`
+            EXISTS (
+              SELECT 1
+              FROM post_reactions pr
+              WHERE pr.post_id = "Post"."id"
+              AND pr.user_id = ${user_id}
+            )
+          `),
+          'liked_by_me'
+        ])
+    }
+
     const post = where ?
       await this.#post.findAll({
         where,
-        attributes: [
-          'id', 'content', 'created_at', 'updated_at',
-          [
-            Sequelize.fn('COUNT', Sequelize.fn('DISTINCT', Sequelize.col('comments.id'))),
-            'comments_count'
-          ],
-          [
-            Sequelize.fn('COUNT', Sequelize.fn('DISTINCT', Sequelize.col('liked_by.id'))),
-            'likes_count'
-          ]
-        ],
+        attributes,
         include: [
           {
             model: User,

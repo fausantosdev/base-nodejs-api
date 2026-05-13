@@ -25,7 +25,7 @@ class PostService {
         return result
     }
 
-    read = async () => {
+    read = async (user_id = null) => {
         const cacheKey = 'cachedPosts'
         const cachedPosts = await redisHelper.get(cacheKey)
 
@@ -33,7 +33,10 @@ class PostService {
           return JSON.parse(cachedPosts)
         }
 
-        const result = await this.#postRepository.read({ reference_post: null })
+        const result = await this.#postRepository.read({
+          where: { reference_post: null },
+          user_id
+        })
 
         if ( !result ) throw new AppError('Post não encontrado')
 
