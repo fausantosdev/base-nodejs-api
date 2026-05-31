@@ -106,7 +106,7 @@ class PostRepository {
 
     if (!post) return false
 
-    const deleted = post.destroy()
+    const deleted = await post.destroy()
 
     return deleted
   }

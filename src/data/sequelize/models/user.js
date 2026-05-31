@@ -41,6 +41,10 @@ class User extends Model {
       otherKey: 'post_id',
       as: 'liked_posts'
     })
+    this.hasMany(models.File, {
+      foreignKey: 'user_id',
+      as: 'files'
+    })
   }
 }
 

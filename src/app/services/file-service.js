@@ -1,0 +1,89 @@
+const { AppError } = require('../../shared/utils/app-error')
+const { removeFile } = require('../../shared/utils/remove-file')
+
+class FileService {
+  #fileRepository
+
+  constructor(fileRepository) {
+    this.#fileRepository = fileRepository
+  }
+
+  create = async ({
+    user_id,
+    post_id = null,
+    name,
+    mime_type,
+    size,
+    status = 'pending'
+  }) => {
+    const result = await this.#fileRepository.create({
+      user_id,
+      post_id,
+      name,
+      mime_type,
+      size,
+      status
+    })
+
+    return { file_id: result.id }
+  }
+
+  read = async (user_id) => {
+    const result = await this.#fileRepository.read({
+      user_id
+    })
+
+    return result
+  }
+
+  readOne = async (where) => {
+    const result = await this.#fileRepository.readOne(where)
+
+    if (!result) {
+      throw new AppError('Arquivo não encontrado')
+    }
+
+    return result
+  }
+
+  attachToPost = async ({
+    file_id,
+    post_id
+  }) => {
+    const file = await this.#fileRepository.readOne({
+      id: file_id
+    })
+
+    if (!file) {
+      throw new AppError('Arquivo não encontrado')
+    }
+
+    const result = await this.#fileRepository.update(
+      {
+        post_id,
+        status: 'attached'
+      },
+      {
+        id: file_id
+      }
+    )
+
+    return result
+  }
+
+  delete = async (where) => {
+    const file = await this.#fileRepository.readOne(where)
+
+    if (!file) {
+      throw new AppError('Arquivo não encontrado')
+    }
+
+    await removeFile(file.name)
+
+    await this.#fileRepository.delete(where)
+
+    return true
+  }
+}
+
+module.exports = { FileService }
