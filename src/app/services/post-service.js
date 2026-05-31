@@ -3,26 +3,32 @@ const { redisHelper } = require('../../data/redis/redis-helper')
 
 class PostService {
     #postRepository
+    #fileService
 
-    constructor (postRepository) {
+    constructor (postRepository, fileService) {
         this.#postRepository = postRepository
+        this.#fileService = fileService
     }
 
-    create = async ({ user_id, content, reference_post = null }) => {
+    create = async ({ user_id, content, file_id, reference_post = null }) => {
+      if (reference_post !== null) {
+        const postExists = await this.#postRepository.readOne({ id: reference_post })
 
-        if (reference_post !== null) {
-            const postExists = await this.#postRepository.readOne({ id: reference_post })
+        if ( !postExists || postExists.reference_post !== null ) throw new AppError('Post não encontrado')
+      }
 
-            if ( !postExists || postExists.reference_post !== null ) throw new AppError('Post não encontrado')
-        }
+      const post = await this.#postRepository.create({
+        user_id,
+        content,
+        reference_post
+      })
 
-        const result = await this.#postRepository.create({
-            user_id,
-            content,
-            reference_post
-        })
+      await this.#fileService.attachToPost({
+        file_id,
+        post_id: post.id
+      })
 
-        return result
+      return post
     }
 
     read = async (user_id = null) => {

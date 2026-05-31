@@ -19,7 +19,10 @@ module.exports = {
   ),
 
   postService: new PostService(
-    new PostRepository()
+    new PostRepository(),
+    new FileService(
+      new FileRepository()
+    )
   ),
 
   postReactionService: new PostReactionService(

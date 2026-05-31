@@ -67,6 +67,14 @@ class PostRepository {
             attributes: [],
             through: { attributes: [] },
             duplicating: false
+          },
+          {
+            association: 'files',
+            attributes: [
+              'id',
+              'name'
+            ],
+            separate: true
           }
         ],
         group: [ 'Post.id', 'author.id' ],
