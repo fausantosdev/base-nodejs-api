@@ -5,7 +5,8 @@ const { AppError } = require('../utils/app-error')
 
 async function removeFile(fileName, folder = 'uploads') {
   try {
-    const filePath = path.resolve(__dirname, '..', '..', '..', 'tmp',  folder, fileName)
+
+    const filePath = path.resolve(__dirname, '..', '..', '..', 'storage', folder, fileName)
 
     if(await fileExists(filePath)) {
       await fs.unlink(filePath)
