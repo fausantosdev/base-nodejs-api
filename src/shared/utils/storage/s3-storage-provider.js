@@ -5,6 +5,7 @@ const { S3Client,
 const fs = require('fs')
 const path = require('path')
 
+const { AppError } = require('../app-error')
 const uploadConfig = require('../../../config/upload')
 
 class S3StorageProvider {

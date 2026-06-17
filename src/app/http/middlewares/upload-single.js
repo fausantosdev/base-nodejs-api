@@ -10,8 +10,6 @@ const uploadSingle = (field) => {
       if (!err) return next()
 
       return next(new AppError(err.message, 400))
-
-      return next(err)
     })
   }
 }
