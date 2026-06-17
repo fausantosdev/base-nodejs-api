@@ -28,5 +28,24 @@ module.exports = {
                 rejectUnauthorized: false
             }
         },
+        /*replication: {
+          read: [
+            {
+              host: '8.8.8.8',
+              username: 'read-1-username',
+              password: process.env.READ_DB_1_PW,
+            },
+            {
+              host: '9.9.9.9',
+              username: 'read-2-username',
+              password: process.env.READ_DB_2_PW,
+            },
+          ],
+          write: {
+            host: '1.1.1.1',
+            username: 'write-username',
+            password: process.env.WRITE_DB_PW,
+          }
+        }*/
     }
   }

@@ -1,4 +1,5 @@
 const { File } = require('../models/file')
+const { Op } = require('sequelize')
 
 class FileRepository {
   #file
@@ -48,6 +49,19 @@ class FileRepository {
     if (!file) return false
 
     return file
+  }
+
+  findPendingToCleanup = async () => {
+    return await this.#file.findAll({
+      where: {
+        status: 'pending',
+        created_at: {
+          [Op.lt]: new Date(
+            Date.now() - 24 * 60 * 60 * 1000
+          )
+        }
+      }
+    })
   }
 
   update = async (data, where) => {

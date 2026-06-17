@@ -1,14 +1,8 @@
 function GlobalErrorHandler (err, req, res, next) {
-  let errStatus = err.statusCode || 500
+  let errStatusCode = typeof err.code === 'number' ? err.code : 500
   let errMessage = err.message || 'Something went wrong'
 
-  // Erro do Multer
-  if (err.code === 'LIMIT_FILE_SIZE') {
-    errStatus = 400
-    errMessage = 'A imagem excede o tamanho máximo permitido. (2MB)'
-  }
-
-  res.status(errStatus).json({
+  res.status(errStatusCode).json({
     status: false,
     data: null,
     message: errMessage,

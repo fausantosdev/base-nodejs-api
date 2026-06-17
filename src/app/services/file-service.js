@@ -1,11 +1,14 @@
 const { AppError } = require('../../shared/utils/app-error')
 const { removeFile } = require('../../shared/utils/remove-file')
+const { StorageProviderFactory } = require('../../shared/utils/storage')
 
 class FileService {
   #fileRepository
+  #storageProvider
 
   constructor(fileRepository) {
     this.#fileRepository = fileRepository
+    this.#storageProvider = StorageProviderFactory()
   }
 
   create = async ({
@@ -16,10 +19,12 @@ class FileService {
     size,
     status = 'pending'
   }) => {
+    const filename = await this.#storageProvider.saveFile(name)
+
     const result = await this.#fileRepository.create({
       user_id,
       post_id,
-      name,
+      name: filename,
       mime_type,
       size,
       status
@@ -71,6 +76,20 @@ class FileService {
     return result
   }
 
+  cleanupPendingFiles = async () => {
+    const files = await this.#fileRepository.findPendingToCleanup()
+
+    if (files.length === 0) return
+
+    for (const file of files) {
+      await removeFile(file.name)
+
+      await this.#fileRepository.delete({
+        id: file.id
+      })
+    }
+  }
+
   delete = async (where) => {
     const file = await this.#fileRepository.readOne(where)
 
@@ -78,7 +97,7 @@ class FileService {
       throw new AppError('Arquivo não encontrado')
     }
 
-    await removeFile(file.name)
+    await this.#storageProvider.deleteFile(file.name)
 
     await this.#fileRepository.delete(where)
 

@@ -1,10 +1,8 @@
 const { Router } = require('express')
-const multer = require('multer')
-
-const upload = multer(require('../../../config/multer'))
 
 const { rateLimiter } = require('../middlewares/rate-limiter')
 const { verifyToken } = require('../middlewares/auth')
+const { uploadSingle } = require('../middlewares/upload-single')
 
 const { fileController } = require('../controllers')
 
@@ -15,7 +13,7 @@ routes.post(
   [
     rateLimiter('file_upload', 30),
     verifyToken,
-    upload.single('file')
+    uploadSingle('file')
   ],
   verifyToken,
   fileController.store
@@ -33,6 +31,11 @@ routes.delete(
   rateLimiter('file_delete', 20),
   verifyToken,
   fileController.delete
+)
+
+routes.delete(
+  '/pending/delete',
+  fileController.deletePending
 )
 
 module.exports = routes

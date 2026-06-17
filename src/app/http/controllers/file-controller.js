@@ -85,6 +85,24 @@ class FileController {
       })
     }
   }
+
+  deletePending = async (req, res) => {
+    try {
+      await this.#fileService.cleanupPendingFiles()
+
+      return res.status(200).json({
+        status: true,
+        data: null,
+        message: 'Arquivo deletado com sucesso'
+      })
+    } catch (error) {
+      return res.status(error.code || 500).json({
+        status: false,
+        data: null,
+        message: error.message
+      })
+    }
+  }
 }
 
 module.exports = { FileController }

@@ -1,9 +1,7 @@
 const { Router } = require('express')
-const multer = require('multer')
-
-const upload = multer(require('../../../config/multer'))
 
 const { verifyToken, checkUserOrIsAdmin } = require('../middlewares/auth')
+const { uploadSingle } = require('../middlewares/upload-single')
 
 const { userController } = require('../controllers')
 
@@ -17,7 +15,7 @@ routes.patch(
     '/',
     [
       checkUserOrIsAdmin,
-      upload.single('avatar')
+      uploadSingle('avatar')
     ],
     userController.updateAvatar
   )
