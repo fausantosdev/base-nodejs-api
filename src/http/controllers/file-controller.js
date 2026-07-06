@@ -1,6 +1,6 @@
 const Yup = require('yup')
 
-const { convertErrorCode } = require('../../../shared/utils/functions')
+const { convertErrorCode } = require('../../shared/utils/functions')
 
 class FileController {
   #fileService

@@ -1,5 +1,5 @@
-const { redisHelper } = require('../../../data/redis/redis-helper')
-const { AppError } = require('../../../shared/utils/app-error')
+const { redisHelper } = require('../../data/redis/redis-helper')
+const { AppError } = require('../../shared/utils/app-error')
 
 const rateLimiter = (resource = null, limit = 5) => async (req, res, next) => {
   const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress

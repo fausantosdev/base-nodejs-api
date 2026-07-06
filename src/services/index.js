@@ -1,7 +1,7 @@
-const { UserRepository } = require('../../data/sequelize/repositories/user-repository')
-const { PostRepository } = require('../../data/sequelize/repositories/post-repository')
-const { PostReactionRepository } = require('../../data/sequelize/repositories/post-reaction-repository')
-const { FileRepository } = require('../../data/sequelize/repositories/file-repository')
+const { UserRepository } = require('../data/sequelize/repositories/user-repository')
+const { PostRepository } = require('../data/sequelize/repositories/post-repository')
+const { PostReactionRepository } = require('../data/sequelize/repositories/post-reaction-repository')
+const { FileRepository } = require('../data/sequelize/repositories/file-repository')
 
 const { AuthService } = require('./auth-service')
 const { UserService } = require('./user-service')

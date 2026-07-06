@@ -1,5 +1,5 @@
-const { AppError } = require('../../shared/utils/app-error')
-const { removeFile } = require('../../shared/utils/remove-file')
+const { AppError } = require('../shared/utils/app-error')
+const { removeFile } = require('../shared/utils/remove-file')
 
 /**
  * Regras de negócio

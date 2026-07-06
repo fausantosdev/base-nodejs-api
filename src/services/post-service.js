@@ -1,5 +1,5 @@
-const { AppError } = require('../../shared/utils/app-error')
-const { redisHelper } = require('../../data/redis/redis-helper')
+const { AppError } = require('../shared/utils/app-error')
+const { redisHelper } = require('../data/redis/redis-helper')
 
 class PostService {
     #postRepository

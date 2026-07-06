@@ -2,8 +2,8 @@ const Yup = require('yup')
 
 //const formidableErrors = formidable.errors
 
-const { convertErrorCode } = require('../../../shared/utils/functions')
-const { removeFile } = require('../../../shared/utils/remove-file')
+const { convertErrorCode } = require('../../shared/utils/functions')
+const { removeFile } = require('../../shared/utils/remove-file')
 
 class UserController {
   #userService

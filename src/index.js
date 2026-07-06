@@ -11,10 +11,10 @@ Database
 
     await redisHelper.connect()
 
-    require('./server')
+    require('./http/server')
       .Server
       .start(process.env.PORT || 3337)
-    })
+  })
   .catch((error) => {
     logger.error(`x Oops! An error occurred:\n${error}`)
   })

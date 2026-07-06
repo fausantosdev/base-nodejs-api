@@ -2,11 +2,11 @@ const express = require('express')
 const cors = require('cors')
 const path = require('path')
 
-const logger = require('./shared/lib/logger')
-const { GlobalErrorHandler } = require('./shared/utils/global-error-handler')
-const { httpLogs } = require('./app/http/middlewares/http-logs')
+const logger = require('../shared/lib/logger')
+const { GlobalErrorHandler } = require('../shared/utils/global-error-handler')
+const { httpLogs } = require('./middlewares/http-logs')
 
-const routes = require('./app/http/routes')
+const routes = require('./routes')
 
 class Server {
   #server

@@ -1,6 +1,6 @@
 const multer = require('multer')
-const multerConfig = require('../../../shared/lib/multer')
-const { AppError } = require('../../../shared/utils/app-error')
+const multerConfig = require('../../shared/lib/multer')
+const { AppError } = require('../../shared/utils/app-error')
 
 const upload = multer(multerConfig)
 

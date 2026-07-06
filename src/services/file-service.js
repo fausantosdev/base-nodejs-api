@@ -1,6 +1,6 @@
-const { AppError } = require('../../shared/utils/app-error')
-const { removeFile } = require('../../shared/utils/remove-file')
-const { StorageProviderFactory } = require('../../shared/utils/storage')
+const { AppError } = require('../shared/utils/app-error')
+const { removeFile } = require('../shared/utils/remove-file')
+const { StorageProviderFactory } = require('../shared/utils/storage')
 
 class FileService {
   #fileRepository
