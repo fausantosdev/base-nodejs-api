@@ -128,9 +128,10 @@ class UserController {
   updateAvatar = async (req, res) =>{
     try {
       const { user } = req
+      const { avatar } = req.body
 
       const result = await this.#userService.updateAvatar({
-        userId: user.id, avatar: req.file.filename })
+        userId: user.id, avatar })
 
       return res.status(200).json({
         status: true,

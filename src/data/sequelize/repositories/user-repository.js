@@ -28,7 +28,8 @@ class UserRepository {
               where,
               attributes: {
                 exclude
-              }
+              },
+              raw: true
             }) :
             await this.#user.findAll({ attributes: { exclude } })
 
@@ -40,7 +41,8 @@ class UserRepository {
           where,
           attributes: {
             exclude
-          }
+          },
+          raw: true
         })
 
         if (!user) return false

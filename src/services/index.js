@@ -15,7 +15,10 @@ module.exports = {
   ),
 
   userService: new UserService(
-    new UserRepository()
+    new UserRepository(),
+    new FileService(
+      new FileRepository()
+    )
   ),
 
   postService: new PostService(

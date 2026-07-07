@@ -32,10 +32,12 @@ class FileRepository {
     const files = where
       ? await this.#file.findAll({
           where,
-          order: [['created_at', 'DESC']]
+          order: [['created_at', 'DESC']],
+          raw: true
         })
       : await this.#file.findAll({
-          order: [['created_at', 'DESC']]
+          order: [['created_at', 'DESC']],
+          raw: true
         })
 
     return files
@@ -43,7 +45,8 @@ class FileRepository {
 
   readOne = async (where) => {
     const file = await this.#file.findOne({
-      where
+      where,
+      raw: true
     })
 
     if (!file) return false

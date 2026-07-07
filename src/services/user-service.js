@@ -1,5 +1,6 @@
 const { AppError } = require('../shared/utils/app-error')
 const { removeFile } = require('../shared/utils/remove-file')
+const { StorageProviderFactory } = require('../shared/utils/storage')
 
 /**
  * Regras de negócio
@@ -7,9 +8,11 @@ const { removeFile } = require('../shared/utils/remove-file')
 
 class UserService {
   #userRepository
+  #fileService
 
-  constructor (userRepository) {
-    this.#userRepository = userRepository
+  constructor (userRepository, fileService) {
+    this.#userRepository = userRepository,
+    this.#fileService = fileService
   }
 
   create = async ({ name, username, email, password }) => {
@@ -45,7 +48,10 @@ class UserService {
 
     if ( !result ) throw new AppError('Usuário não encontrado')
 
-    return result
+    return result.map(user => ({
+      ...user,
+      avatar: user.avatar && `${process.env.STORAGE_URL}/${user.avatar}`
+    }))
   }
 
   getUser = async (id) => {
@@ -59,7 +65,10 @@ class UserService {
       ]
     })
 
-    return result
+    return {
+      ...result,
+      avatar: result.avatar && `${process.env.STORAGE_URL}/${result.avatar}`
+    }
   }
 
   readOne = async (where) => {
@@ -76,7 +85,10 @@ class UserService {
 
     if ( !result ) throw new AppError('Usuário não encontrado')
 
-    return result
+    return {
+      ...result,
+      avatar: result.avatar && `${process.env.STORAGE_URL}/${result.avatar}`
+    }
   }
 
   update = async (data, where) => {
@@ -95,14 +107,17 @@ class UserService {
 
   updateAvatar = async ({ userId, avatar }) => {
     const userExists = await this.#userRepository.readOne({
-      id: userId
+      where: { id: userId }
     })
 
     if (!userExists) throw new AppError('Usuário não encontrado')
 
-    if (userExists.avatar) await removeFile(userExists.avatar)// -> remove o arquivo antigo do avatar
+    if (userExists.avatar) await this.#fileService.delete({ name: userExists.avatar })
 
-    const updatedUser = await this.#userRepository.update({ avatar }, { id: userId })
+    const updatedUser = await this.#userRepository.update(
+      { avatar },
+      { id: userId }
+    )
 
     return {
       id: updatedUser.id,

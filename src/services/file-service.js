@@ -30,7 +30,10 @@ class FileService {
       status
     })
 
-    return { file_id: result.id }
+    return {
+      file_id: result.id,
+      file_name: result.name
+    }
   }
 
   read = async (user_id) => {
@@ -38,7 +41,10 @@ class FileService {
       user_id
     })
 
-    return result
+    return result.map(file => ({
+      ...file,
+      file_url: `${process.env.STORAGE_URL}/${file.name}`
+    }))
   }
 
   readOne = async (where) => {
