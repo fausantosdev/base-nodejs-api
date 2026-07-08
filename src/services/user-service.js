@@ -1,3 +1,4 @@
+const { raw } = require('express')
 const { AppError } = require('../shared/utils/app-error')
 const { removeFile } = require('../shared/utils/remove-file')
 const { StorageProviderFactory } = require('../shared/utils/storage')
@@ -43,7 +44,8 @@ class UserService {
         'password_reset_token',
         'password_reset_expires',
         'updated_at'
-      ]
+      ],
+      raw: true
     })
 
     if ( !result ) throw new AppError('Usuário não encontrado')
@@ -62,7 +64,8 @@ class UserService {
         'password_hash',
         'password_reset_token',
         'password_reset_expires'
-      ]
+      ],
+      raw: true
     })
 
     return {
@@ -80,7 +83,8 @@ class UserService {
         'password_reset_token',
         'password_reset_expires',
         'updatedAt'
-      ]
+      ],
+      raw: true
     })// <- { where: { name: name }, exclude: [ 'password_hash', 'any_field' ] }
 
     if ( !result ) throw new AppError('Usuário não encontrado')
