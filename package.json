@@ -45,7 +45,7 @@
     "yup": "^0.32.9"
   },
   "devDependencies": {
-    "git-commit-msg-linter": "^5.0.6",
+    "git-commit-msg-linter": "^5.0.9",
     "nodemon": "^2.0.13",
     "sequelize-cli": "^6.5.2"
   }
