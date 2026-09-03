@@ -1,7 +1,4 @@
-const { raw } = require('express')
 const { AppError } = require('../shared/utils/app-error')
-const { removeFile } = require('../shared/utils/remove-file')
-const { StorageProviderFactory } = require('../shared/utils/storage')
 
 /**
  * Regras de negócio
@@ -19,11 +16,11 @@ class UserService {
   create = async ({ name, username, email, password }) => {
     const usernameExixts = await this.#userRepository.readOne({ username })
 
-    if (usernameExixts) throw new AppError('Username já está sendo utilizado')
+    if (usernameExixts) throw new AppError('Username já está sendo utilizado', 409)
 
     const emailExixts = await this.#userRepository.readOne({ email })
 
-    if (emailExixts) throw new AppError('E-mail já está sendo utilizado')
+    if (emailExixts) throw new AppError('E-mail já está sendo utilizado', 409)
 
     const result = await this.#userRepository.create({
       name,
@@ -48,7 +45,7 @@ class UserService {
       raw: true
     })
 
-    if ( !result ) throw new AppError('Usuário não encontrado')
+    if ( !result ) throw new AppError('Usuário não encontrado', 404)
 
     return result.map(user => ({
       ...user,
@@ -87,7 +84,7 @@ class UserService {
       raw: true
     })// <- { where: { name: name }, exclude: [ 'password_hash', 'any_field' ] }
 
-    if ( !result ) throw new AppError('Usuário não encontrado')
+    if ( !result ) throw new AppError('Usuário não encontrado', 404)
 
     return {
       ...result,
@@ -104,7 +101,7 @@ class UserService {
 
     const result = await this.#userRepository.update(data, where)// -> { name: Maria }, { id: 332 }
 
-    if (!result) throw new AppError('Usuário não encontrado')
+    if (!result) throw new AppError('Usuário não encontrado', 404)
 
     return result
   }
@@ -114,7 +111,7 @@ class UserService {
       where: { id: userId }
     })
 
-    if (!userExists) throw new AppError('Usuário não encontrado')
+    if (!userExists) throw new AppError('Usuário não encontrado', 404)
 
     if (userExists.avatar) await this.#fileService.delete({ name: userExists.avatar })
 
@@ -132,7 +129,7 @@ class UserService {
   delete = async (where) => {
     const result = await this.#userRepository.delete(where)// -> { name: Maria } or { id: 21 }
 
-    if (!result) throw new AppError('Usuário não encontrado')
+    if (!result) throw new AppError('Usuário não encontrado', 404)
 
     return true
   }

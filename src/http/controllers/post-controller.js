@@ -163,7 +163,10 @@ class PostController {
         const id = req.params.id
 
         try {
-            const result = await this.#postService.delete({ id })
+            const result = await this.#postService.delete({
+              id,
+              user_id: req.user.id
+            })
 
             return res.status(200).json({
                 status: true,

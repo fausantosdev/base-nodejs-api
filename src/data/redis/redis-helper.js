@@ -42,6 +42,16 @@ const redisHelper = {
 
   delete: async (key) => {
     await client.del(key)
+  },
+
+  incrementWithExpiry: async (key, expireInSeconds) => {
+    const count = await client.incr(key)
+
+    if (count === 1) {
+      await client.expire(key, expireInSeconds)
+    }
+
+    return count
   }
 }
 

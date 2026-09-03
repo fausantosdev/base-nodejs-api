@@ -51,7 +51,7 @@ class FileService {
     const result = await this.#fileRepository.readOne(where)
 
     if (!result) {
-      throw new AppError('Arquivo não encontrado')
+      throw new AppError('Arquivo não encontrado', 404)
     }
 
     return result
@@ -59,14 +59,17 @@ class FileService {
 
   attachToPost = async ({
     file_id,
-    post_id
+    post_id,
+    user_id
   }) => {
     const file = await this.#fileRepository.readOne({
-      id: file_id
+      id: file_id,
+      user_id,
+      status: 'pending'
     })
 
     if (!file) {
-      throw new AppError('Arquivo não encontrado')
+      throw new AppError('Arquivo pendente não encontrado para este usuário', 404)
     }
 
     const result = await this.#fileRepository.update(
@@ -100,7 +103,7 @@ class FileService {
     const file = await this.#fileRepository.readOne(where)
 
     if (!file) {
-      throw new AppError('Arquivo não encontrado')
+      throw new AppError('Arquivo não encontrado', 404)
     }
 
     await this.#storageProvider.deleteFile(file.name)

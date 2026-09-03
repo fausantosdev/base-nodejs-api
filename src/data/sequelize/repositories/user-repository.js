@@ -36,9 +36,11 @@ class UserRepository {
         return user
     }
 
-    readOne = async ({ where, exclude = [], raw = false }) => {
+    readOne = async ({ where, exclude = [], raw = false, ...criteria }) => {
         const user = await this.#user.findOne({
-          where,
+          // Accept the repository's original shorthand while keeping a
+          // conventional `{ where }` API for new use cases.
+          where: where || criteria,
           attributes: {
             exclude
           },

@@ -1,7 +1,7 @@
 const { Router } = require('express')
 
 const { rateLimiter } = require('../middlewares/rate-limiter')
-const { verifyToken } = require('../middlewares/auth')
+const { verifyToken, isAdmin } = require('../middlewares/auth')
 const { uploadSingle } = require('../middlewares/upload-single')
 
 const { fileController } = require('../controllers')
@@ -15,7 +15,6 @@ routes.post(
     verifyToken,
     uploadSingle('file')
   ],
-  verifyToken,
   fileController.store
 )
 
@@ -35,6 +34,8 @@ routes.delete(
 
 routes.delete(
   '/pending/delete',
+  rateLimiter('file_cleanup', 5),
+  isAdmin,
   fileController.deletePending
 )
 

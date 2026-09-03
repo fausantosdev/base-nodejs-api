@@ -13,8 +13,13 @@ const randomBytes = (size) => {
   return crypto.randomBytes(size).toString('hex')
 }
 
+const hashResetToken = (token) => {
+  return crypto.createHash('sha256').update(token).digest('hex')
+}
+
 module.exports = {
   hash,
   compare,
-  randomBytes
+  randomBytes,
+  hashResetToken
 }

@@ -1,4 +1,4 @@
-const { randomBytes } = require('../shared/lib/hash')
+const { randomBytes, hashResetToken } = require('../shared/lib/hash')
 const { generateToken, decodeToken } = require('../shared/lib/jwt')
 
 const { AppError } = require('../shared/utils/app-error')
@@ -15,9 +15,9 @@ class AuthService {
   signIn = async ({ email, password }) => {
     const user = await this.#userRepository.readOne({ where: { email } })
 
-    if(!user) throw new AppError('Email não cadastrado no sistema')
+    if(!user) throw new AppError('Credenciais inválidas', 401)
 
-    if(!(await user.checkPassword(password))) throw new AppError('Senha incorreta')
+    if(!(await user.checkPassword(password))) throw new AppError('Credenciais inválidas', 401)
 
     const { id, username, type } = user
 
@@ -35,11 +35,11 @@ class AuthService {
   signUp = async ({ name, username, email, password }) => {
     const usernameExixts = await this.#userRepository.readOne({ username })
 
-    if (usernameExixts) throw new AppError('Username já está sendo utilizado')
+    if (usernameExixts) throw new AppError('Username já está sendo utilizado', 409)
 
     const emailExixts = await this.#userRepository.readOne({ email })
 
-    if (emailExixts) throw new AppError('E-mail já está sendo utilizado')
+    if (emailExixts) throw new AppError('E-mail já está sendo utilizado', 409)
 
     const result = await this.#userRepository.create({
       name,
@@ -73,7 +73,7 @@ class AuthService {
 
     const userExists = await this.#userRepository.readOne({ id: user.id })
 
-    if (!userExists) throw new AppError('Token inválido [rt]')
+    if (!userExists) throw new AppError('Token inválido [rt]', 401)
 
     const { id, username, email, type } = userExists
 
@@ -98,15 +98,20 @@ class AuthService {
   forgotPassword = async (email) => {
     const user = await this.#userRepository.readOne({ email })
 
-    if(!user) throw new AppError('E-mail não cadastrado no sistema')
+    // Do not reveal whether an e-mail is registered. The controller always
+    // returns a successful generic response for this use case.
+    if(!user) return
 
-    const token = randomBytes(20)// Gera o token
+    const token = randomBytes(32)
 
     const now = new Date()// Data de expiração do token
 
     now.setHours(now.getHours() + 1)// Expira em 1 hora
 
-    const updated = await this.#userRepository.update({ password_reset_token: token, password_reset_expires: now }, { id: user.id })
+    const updated = await this.#userRepository.update({
+      password_reset_token: hashResetToken(token),
+      password_reset_expires: now
+    }, { id: user.id })
 
     if(!updated) throw new AppError('Ocorreu um erro ao redefinir sua senha, por favor tente mais tarde. [1]')
 
@@ -129,14 +134,16 @@ class AuthService {
   resetPassword = async (token, email, newPassword) => {
     const user = await this.#userRepository.readOne({ where: { email } })
 
-    if (!user) throw new AppError('Email não cadastrado no sistema')
+    if (!user) throw new AppError('Token inválido', 400)
 
     // Verificar se o token for nulo?
-    if (token !== user.password_reset_token) throw new AppError('Token inválido')
+    if (hashResetToken(token) !== user.password_reset_token) throw new AppError('Token inválido', 400)
 
     const now = new Date()
 
-    if (now > user.passwordResetExpires) throw new AppError('Token expirado, solicite um novo')
+    if (!user.password_reset_expires || now > user.password_reset_expires) {
+      throw new AppError('Token expirado, solicite um novo', 400)
+    }
 
     const result = await this.#userRepository.update({
       password: newPassword,
@@ -151,4 +158,3 @@ class AuthService {
 }
 
 module.exports = { AuthService }
-
