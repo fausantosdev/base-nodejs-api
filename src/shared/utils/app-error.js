@@ -1,9 +1,12 @@
 class AppError extends Error {
-  constructor (message, code = 200) {
+  constructor (message, statusCode = 400, details = undefined) {
     super(message)
-    this.code = code
+    this.name = 'AppError'
+    this.statusCode = statusCode
+    // `code` is kept while controllers are migrated to `statusCode`.
+    this.code = statusCode
+    this.details = details
   }
 }
 
 module.exports = { AppError }
-

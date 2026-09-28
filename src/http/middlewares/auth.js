@@ -12,7 +12,15 @@ const verifyToken = async (req, res, next) => {
       })
   }
 
-  const token = authHeader.split(' ')[1]
+  const [scheme, token] = authHeader.split(' ')
+
+  if (scheme !== 'Bearer' || !token) {
+    return res.status(401).json({
+      status: false,
+      data: null,
+      message: 'Token inválido'
+    })
+  }
 
   try {
     const decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET)
@@ -35,7 +43,7 @@ const isAdmin = (req, res, next) => {
       if(req.user.type === 'admin'){
         return next()
       }else{
-        return res.json({
+          return res.status(403).json({
           status: false,
           data: null,
           message: 'Restricted'
@@ -54,10 +62,12 @@ const isAdmin = (req, res, next) => {
 const checkUserOrIsAdmin = (req, res, next) => {
   verifyToken(req, res, () => {
     try {
-      if(req.user.id == req.params.id || req.user.type === 'admin'){
+      // Routes for the current user do not carry an id parameter. In that case
+      // authentication is sufficient; resource ownership is enforced by services.
+      if(!req.params.id || req.user.id == req.params.id || req.user.type === 'admin'){
         return next()
       }else{
-        return res.json({
+        return res.status(403).json({
           status: false,
           data: null,
           message: 'Restricted'

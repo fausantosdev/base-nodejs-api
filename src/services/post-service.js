@@ -14,7 +14,7 @@ class PostService {
       if (reference_post !== null) {
         const postExists = await this.#postRepository.readOne({ id: reference_post })
 
-        if ( !postExists || postExists.reference_post !== null ) throw new AppError('Post não encontrado')
+        if ( !postExists || postExists.reference_post !== null ) throw new AppError('Post não encontrado', 404)
       }
 
       const post = await this.#postRepository.create({
@@ -25,7 +25,8 @@ class PostService {
 
       await this.#fileService.attachToPost({
         file_id,
-        post_id: post.id
+        post_id: post.id,
+        user_id
       })
 
       return post
@@ -44,7 +45,7 @@ class PostService {
           user_id
         })
 
-        if ( !result ) throw new AppError('Post não encontrado')
+        if ( !result ) throw new AppError('Post não encontrado', 404)
 
         //await redisHelper.set('cachedPosts', JSON.stringify(result), 60)
 
@@ -60,7 +61,7 @@ class PostService {
     readOne = async (where) => {
         const result = await this.#postRepository.readOne(where)
 
-        if ( !result ) throw new AppError('Post não encontrado')
+        if ( !result ) throw new AppError('Post não encontrado', 404)
 
         return result
     }
@@ -70,7 +71,7 @@ class PostService {
 
         const result = await this.#postRepository.update(data, where)
 
-        if (!result) throw new AppError('Post não encontrado')
+        if (!result) throw new AppError('Post não encontrado', 404)
 
         return result
     }
@@ -78,7 +79,7 @@ class PostService {
     delete = async (where) => {
         const result = await this.#postRepository.delete(where)
 
-        if (!result) throw new AppError('Post não encontrado')
+        if (!result) throw new AppError('Post não encontrado', 404)
 
         return true
     }
