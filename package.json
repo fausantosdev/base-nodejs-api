@@ -40,7 +40,7 @@
     "pino": "^8.14.1",
     "pino-pretty": "^10.0.0",
     "redis": "^5.5.6",
-    "rotating-file-stream": "^3.2.10",
+    "rotating-file-stream": "^4.0.0",
     "sequelize": "^6.26.0",
     "socket.io": "^4.7.1",
     "yup": "^0.32.9"
