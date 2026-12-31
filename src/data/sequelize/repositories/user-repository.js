@@ -19,7 +19,14 @@ class UserRepository {
             password
         })
 
-        return user
+        const {
+          password: _password,
+          password_hash,
+          password_reset_token,
+          password_reset_expires,
+          ...safeUser } = user.toJSON()
+
+        return safeUser
     }
 
     read = async ({ where = {}, exclude = [], raw = false }) => {
@@ -60,6 +67,7 @@ class UserRepository {
         const updated = await user.update(data)
 
         const {
+          password,
           password_hash,
           password_reset_token,
           password_reset_expires,

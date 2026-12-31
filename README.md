@@ -51,6 +51,41 @@ npm run dev
 npm test
 ```
 
+## Documentação da API
+
+Com o servidor no ar, a documentação interativa (Swagger UI) fica em
+`http://localhost:3337/api-docs`. A especificação OpenAPI é manual e fica na
+pasta `docs/`, organizada por domínio (auth, users, posts e files), desacoplada
+do código das rotas.
+
+Rotas protegidas exigem o header `Authorization: Bearer <token>`, com o token
+retornado no sign-in.
+
+| Método | Rota | Descrição | Autenticação |
+| --- | --- | --- | --- |
+| POST | `/auth/sign-up` | Cadastrar usuário | Não |
+| POST | `/auth/sign-in` | Fazer login | Não |
+| POST | `/auth/forgot-password` | Solicitar recuperação de senha | Não |
+| POST | `/auth/reset-password` | Redefinir senha com o token | Não |
+| POST | `/auth/token-refresh` | Renovar o token de acesso | Sim |
+| POST | `/auth/logout` | Encerrar a sessão | Sim |
+| POST | `/user` | Criar usuário | Não |
+| GET | `/user` ou `/user/:username` | Listar usuários ou buscar pelo username | Sim |
+| GET | `/user/profile/me` | Perfil do usuário logado | Sim |
+| PUT | `/user` | Atualizar dados do usuário logado | Sim |
+| PATCH | `/user` | Atualizar avatar do usuário logado | Sim |
+| DELETE | `/user` | Excluir a própria conta | Sim |
+| POST | `/post` ou `/post/:reference_post` | Criar post ou comentar em um post | Sim |
+| GET | `/post` ou `/post/:id` | Listar posts ou buscar pelo ID | Sim |
+| GET | `/post/:id/comments` | Listar comentários de um post | Sim |
+| PUT | `/post/:id` | Atualizar post (autor) | Sim |
+| DELETE | `/post/:id` | Excluir post (autor) | Sim |
+| PATCH | `/post/:id/like` | Curtir/descurtir post (toggle) | Sim |
+| POST | `/file` | Enviar arquivo (multipart, campo `file`) | Sim |
+| GET | `/file` ou `/file/:id` | Listar arquivos do usuário ou buscar pelo ID | Sim |
+| DELETE | `/file/:id` | Excluir arquivo (dono) | Sim |
+| DELETE | `/file/pending/delete` | Remover arquivos pendentes (admin) | Sim (admin) |
+
 ## Regras de segurança relevantes
 
 - Endpoints que alteram recursos usam o usuário autenticado para aplicar
@@ -59,5 +94,7 @@ npm test
   pendentes.
 - Tokens de recuperação de senha são persistidos como SHA-256, nunca em texto
   puro.
+- Respostas da API nunca expõem `password_hash` nem os campos de recuperação
+  de senha.
 - A limpeza de arquivos pendentes exige privilégio administrativo e deve, em
   produção, ser chamada por um job interno com credencial de serviço.
