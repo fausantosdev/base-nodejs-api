@@ -1,12 +1,15 @@
 const express = require('express')
 const cors = require('cors')
 const path = require('path')
+const swaggerUi = require('swagger-ui-express');
 
 const logger = require('../shared/lib/logger')
 const { GlobalErrorHandler } = require('../shared/utils/global-error-handler')
 const { httpLogs } = require('./middlewares/http-logs')
 
 const routes = require('./routes')
+
+const swaggerDocument = require('./../../docs');
 
 class Server {
   #server
@@ -29,6 +32,9 @@ class Server {
 
     // Rota para os arquivos estáticos(imagens) dos posts.
     this.#server.use('/files', express.static(path.resolve(__dirname, '..', 'storage', 'uploads')))
+
+    this.#server.use('/docs', swaggerUi.serve);
+    this.#server.get('/docs', swaggerUi.setup(swaggerDocument));
   }
 
   #routes = () => {
