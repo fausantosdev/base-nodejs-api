@@ -62,15 +62,7 @@ class FileService {
     post_id,
     user_id
   }) => {
-    const file = await this.#fileRepository.readOne({
-      id: file_id,
-      user_id,
-      status: 'pending'
-    })
-
-    if (!file) {
-      throw new AppError('Arquivo pendente não encontrado para este usuário', 404)
-    }
+    await this.findPendingFile({ file_id, user_id })
 
     const result = await this.#fileRepository.update(
       {
@@ -111,6 +103,20 @@ class FileService {
     await this.#fileRepository.delete(where)
 
     return true
+  }
+
+  findPendingFile = async ({ file_id, user_id }) => {
+    const file = await this.#fileRepository.readOne({
+      id: file_id,
+      user_id,
+      status: 'pending'
+    })
+
+    if (!file) {
+      throw new AppError('Arquivo pendente não encontrado para este usuário', 404)
+    }
+
+    return file
   }
 }
 

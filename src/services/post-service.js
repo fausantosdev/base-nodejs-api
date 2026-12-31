@@ -17,6 +17,11 @@ class PostService {
         if ( !postExists || postExists.reference_post !== null ) throw new AppError('Post não encontrado', 404)
       }
 
+      // Valida o arquivo ANTES de gravar o post
+      if (file_id) {
+        await this.#fileService.findPendingFile({ file_id, user_id })
+      }
+
       const post = await this.#postRepository.create({
         user_id,
         content,
