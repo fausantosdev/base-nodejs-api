@@ -8,13 +8,13 @@ const { postController } = require('../controllers')
 const routes = new Router()
 
 routes.post(
-  '/:reference_post?',
+  '/{:reference_post}',
   rateLimiter('post_write', 20),
   verifyToken, postController.store
 )
 
 routes.get(
-  '/:id?',
+  '/{:id}',
  rateLimiter('post_feed', 300),
   verifyToken,
   postController.index

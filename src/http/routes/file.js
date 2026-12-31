@@ -19,7 +19,7 @@ routes.post(
 )
 
 routes.get(
-  '/:id?',
+  '/{:id}',
   rateLimiter('file_read', 200),
   verifyToken,
   fileController.index
