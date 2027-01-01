@@ -28,11 +28,13 @@ class PostService {
         reference_post
       })
 
-      await this.#fileService.attachToPost({
-        file_id,
-        post_id: post.id,
-        user_id
-      })
+      if (file_id) {
+        await this.#fileService.attachToPost({
+          file_id,
+          post_id: post.id,
+          user_id
+        })
+      }
 
       return post
     }

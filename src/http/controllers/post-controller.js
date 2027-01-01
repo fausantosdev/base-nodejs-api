@@ -59,7 +59,7 @@ class PostController {
     store = async (req, res) => {
         const schema = Yup.object().shape({
             content: Yup.string().min(10, 'Texto muito curto, precisa ter no mínimo 10 caracteres').required('O conteúdo é obrigatório'),
-            file_id: Yup.number().required('Pelo menos uma imagem deve ser selecionada')
+            file_id: Yup.number().nullable().optional()
           })
 
         try {
